@@ -1,0 +1,4841 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light only" />
+  <meta name="supported-color-schemes" content="light only" />
+  <meta name="theme-color" content="#7bc2df" />
+  <title>하선·하음 구름 간식 런!</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css" />
+  <style>
+    @font-face {
+      font-family: 'Cafe24 Ssurround';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light only;
+      --ink: #4d3826;
+      --ink-soft: #7a6049;
+      --cream: #fff8e6;
+      --cream-deep: #f8efd8;
+      --cream-warm: #f2e4c4;
+      --wood: #8c6d4e;
+      --wood-dark: #634931;
+      --wood-light: #b9936c;
+      --leaf: #6cc474;
+      --leaf-dark: #51aa5a;
+      --leaf-edge: #387d3f;
+      --sage: #72b87a;
+      --honey: #f7cf54;
+      --honey-dark: #e8b22e;
+      --honey-edge: #b38014;
+      --acorn: #dfc2a2;
+      --acorn-dark: #c9a47c;
+      --acorn-edge: #916e4a;
+      --coral: #e47468;
+      --sky-pill: #62a8d1;
+      --shadow: 0 8px 0 rgba(99, 73, 49, 0.16), 0 14px 24px rgba(77, 56, 38, 0.18);
+      --shadow-sm: 0 4px 0 rgba(99, 73, 49, 0.18), 0 6px 12px rgba(77, 56, 38, 0.14);
+      --font-display: 'Cafe24 Ssurround', 'NanumSquareRound', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-body: 'NanumSquareRound', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      color-scheme: light only;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #7bc2df;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-synthesis: none;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    .title-badge, .best-bar, .char-best, .char-check, .sub-pill,
+    .stat-label, .stat-unit, .controls-hint, .record-callout,
+    .result-box .r-lbl, .best-mini, .char-trait {
+      font-weight: 700;
+    }
+
+    #game-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+      background: linear-gradient(180deg, #68b4d8 0%, #c7e6d9 58%, #f4dfc2 100%);
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #game-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Warm subtle speed lines during invincible booster */
+    #speed-lines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background:
+        repeating-conic-gradient(
+          from 0deg at 50% 50%,
+          rgba(255, 248, 230, 0) 0deg 8deg,
+          rgba(255, 236, 179, 0.20) 8deg 9.4deg,
+          rgba(255, 248, 230, 0) 9.4deg 18deg
+        );
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 42%, #000 88%);
+      mask-image: radial-gradient(circle at 50% 50%, transparent 42%, #000 88%);
+      z-index: 4;
+    }
+    #speed-lines.active {
+      opacity: 1;
+      animation: speedPulse 0.18s linear infinite alternate;
+    }
+    @keyframes speedPulse {
+      from { transform: scale(1) rotate(0deg); opacity: 0.72; }
+      to { transform: scale(1.05) rotate(4deg); opacity: 1; }
+    }
+
+    /* Animal Crossing Dialogue-Box Speech Bubbles */
+    #bubble-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+    .speech-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%) scale(0.92);
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--wood);
+      border-radius: 26px;
+      padding: 8px 16px 7px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 5px 0 rgba(99, 73, 49, 0.22), 0 8px 16px rgba(77, 56, 38, 0.16);
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+    .speech-bubble.show {
+      opacity: 1;
+      transform: translate(-50%, -100%) scale(1);
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -11px;
+      transform: translateX(-50%);
+      border-width: 10px 8px 0 8px;
+      border-style: solid;
+      border-color: var(--wood) transparent transparent transparent;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      transform: translateX(-50%);
+      border-width: 8px 6px 0 6px;
+      border-style: solid;
+      border-color: var(--cream) transparent transparent transparent;
+    }
+    .speech-bubble .who {
+      position: absolute;
+      top: -13px;
+      left: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cream);
+      background: var(--wood);
+      padding: 1px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--cream);
+      box-shadow: 0 2px 4px rgba(77, 56, 38, 0.2);
+      transform: rotate(-3deg);
+    }
+    .speech-bubble.mom .who { background: var(--coral); }
+    .speech-bubble.dad .who { background: var(--sky-pill); }
+    .speech-bubble.flag-bubble .who { background: var(--honey-dark); color: var(--ink); }
+    .speech-bubble.flag-bubble { border-color: var(--honey-dark); background: #fff4cf; }
+    .speech-bubble.flag-bubble::before { border-color: var(--honey-dark) transparent transparent transparent; }
+    .speech-bubble.flag-bubble::after { border-color: #fff4cf transparent transparent transparent; }
+
+    /* Record / Toast banner */
+    #toast-banner {
+      position: fixed;
+      top: calc(76px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px) scale(0.9);
+      background: var(--honey);
+      color: var(--ink);
+      border: 3.5px solid var(--cream);
+      border-radius: 999px;
+      padding: 8px 24px;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: clamp(16px, 3.4vw, 21px);
+      letter-spacing: 0.2px;
+      box-shadow: 0 5px 0 var(--honey-edge), 0 12px 22px rgba(77, 56, 38, 0.25);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 12;
+      transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1.3, 0.36, 1);
+      white-space: nowrap;
+    }
+    #toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* Top utility bar (NookPhone style icons) */
+    #top-controls {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      right: calc(12px + var(--safe-right));
+      display: flex;
+      gap: 8px;
+      z-index: 25;
+    }
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 18px;
+      border: 3px solid var(--wood);
+      background: var(--cream);
+      color: var(--ink);
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, background 0.12s ease;
+      padding: 0;
+    }
+    .icon-btn:hover { background: var(--cream-deep); transform: translateY(-1px); }
+    .icon-btn:active { transform: translateY(2px) scale(0.95); }
+    .icon-btn svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #btn-mute.off .ico-vol-on { display: none; }
+    #btn-mute:not(.off) .ico-vol-off { display: none; }
+    .btn-ico {
+      width: 19px;
+      height: 19px;
+      display: inline-block;
+      vertical-align: -3px;
+      margin-right: 6px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .icon-btn.off { opacity: 0.68; background: var(--cream-warm); }
+    .icon-btn.hidden { display: none; }
+
+    /* Gameplay HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      display: none;
+    }
+    #hud.active { display: block; }
+
+    #hud-left {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: calc(12px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      align-items: flex-start;
+    }
+    .stat-strip {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--cream);
+      border: 3px solid var(--wood);
+      border-radius: 28px;
+      padding: 6px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .stat-val {
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: clamp(18px, 3.1vw, 22px);
+      color: var(--ink);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.1px;
+    }
+    .stat-unit {
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+    .stat-divider {
+      width: 2px;
+      height: 20px;
+      border-radius: 2px;
+      background: rgba(140, 109, 78, 0.28);
+    }
+    .sub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cream-deep);
+      border: 2.5px solid var(--sage);
+      border-radius: 999px;
+      padding: 3px 13px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .sub-pill strong {
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+    .sub-pill.new-rec {
+      background: #fff0b8;
+      color: var(--ink);
+      border-color: var(--honey-dark);
+    }
+
+    #hud-center {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      max-width: 44vw;
+    }
+    #powerup-bars {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pu-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cream);
+      border: 2.5px solid var(--wood);
+      border-radius: 999px;
+      padding: 4px 11px 4px 8px;
+      box-shadow: var(--shadow-sm);
+      font-size: 14px;
+    }
+    .pu-track {
+      width: 58px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--cream-warm);
+      border: 1.5px solid rgba(140, 109, 78, 0.35);
+      overflow: hidden;
+    }
+    .pu-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 100%;
+      transition: width 0.08s linear;
+    }
+    .pu-fill.magnet { background: var(--coral); }
+    .pu-fill.boost { background: var(--leaf); }
+    .pu-fill.double { background: var(--honey-dark); }
+
+    #combo-badge {
+      background: var(--coral);
+      color: var(--cream);
+      border: 3px solid var(--cream);
+      border-radius: 999px;
+      padding: 3px 16px;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: clamp(14px, 2.7vw, 18px);
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 0 #a8483e, 0 7px 14px rgba(77, 56, 38, 0.22);
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    #combo-badge.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    #combo-badge.pop {
+      transform: scale(1.2);
+    }
+
+    /* Warm cream pebble/circular on-screen pad buttons */
+    #touch-pad {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(16px + var(--safe-bottom));
+      padding: 0 calc(18px + var(--safe-right)) 0 calc(18px + var(--safe-left));
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 15;
+    }
+    #touch-pad.visible {
+      display: flex;
+    }
+    .pad-group {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .pad-btn {
+      width: clamp(62px, 14.5vw, 76px);
+      height: clamp(62px, 14.5vw, 76px);
+      border-radius: 999px;
+      border: 3.5px solid var(--wood);
+      background: var(--cream);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--wood-dark), 0 9px 16px rgba(77, 56, 38, 0.24);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+      touch-action: none;
+      padding: 0;
+    }
+    .pad-btn .arrow {
+      font-size: clamp(20px, 4.5vw, 25px);
+      line-height: 1;
+      color: var(--ink);
+    }
+    .pad-btn .lbl {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1;
+    }
+    .pad-btn:active, .pad-btn.pressed {
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 2px 0 var(--wood-dark), 0 4px 8px rgba(77, 56, 38, 0.2);
+      background: var(--cream-warm);
+    }
+    .pad-btn.jump-btn {
+      background: #eef8e8;
+      border-color: var(--leaf-edge);
+      box-shadow: 0 5px 0 var(--leaf-edge), 0 9px 16px rgba(77, 56, 38, 0.22);
+    }
+    .pad-btn.jump-btn:active, .pad-btn.jump-btn.pressed {
+      box-shadow: 0 2px 0 var(--leaf-edge);
+      background: #dcf0d2;
+    }
+    .pad-btn.roll-btn {
+      background: #fff3d6;
+      border-color: var(--honey-edge);
+      box-shadow: 0 5px 0 var(--honey-edge), 0 9px 16px rgba(77, 56, 38, 0.22);
+    }
+    .pad-btn.roll-btn:active, .pad-btn.roll-btn.pressed {
+      box-shadow: 0 2px 0 var(--honey-edge);
+      background: #fae5b4;
+    }
+
+    /* Overlay screens */
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      pointer-events: none;
+    }
+    .screen.active { display: flex; }
+
+    /* Title / Character Select */
+    #title-screen {
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding:
+        calc(14px + var(--safe-top))
+        calc(14px + var(--safe-right))
+        calc(16px + var(--safe-bottom))
+        calc(14px + var(--safe-left));
+    }
+    .title-header {
+      text-align: center;
+      pointer-events: none;
+      margin-top: 2px;
+      max-width: calc(100vw - 116px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .title-sign {
+      position: relative;
+      background: var(--cream);
+      border: 4px solid var(--wood);
+      border-radius: 34px;
+      padding: 10px 26px 12px;
+      box-shadow: 0 7px 0 var(--wood-dark), 0 14px 26px rgba(77, 56, 38, 0.22);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .title-leaf {
+      position: absolute;
+      top: -16px;
+      right: -12px;
+      width: 38px;
+      height: 38px;
+      transform: rotate(18deg);
+      filter: drop-shadow(0 3px 0 rgba(56, 125, 63, 0.45));
+    }
+    .title-badge {
+      display: inline-block;
+      background: var(--sage);
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 2px 13px;
+      font-size: clamp(11px, 2.2vw, 13px);
+      margin-bottom: 4px;
+      letter-spacing: 0.2px;
+    }
+    .game-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(24px, 5.2vw, 42px);
+      line-height: 1.12;
+      color: var(--ink);
+      letter-spacing: 0.5px;
+    }
+    .game-title span {
+      color: var(--leaf-dark);
+    }
+    .best-bar {
+      display: inline-flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: var(--cream-deep);
+      border: 2.5px solid var(--wood-light);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: clamp(12px, 2.3vw, 14px);
+      color: var(--ink-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .best-bar strong {
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    .title-bottom {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      pointer-events: auto;
+    }
+    .char-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+    .char-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--cream-deep);
+      border: 3.5px solid var(--wood-light);
+      border-radius: 28px;
+      padding: 11px 13px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .char-card:hover { transform: translateY(-2px); background: var(--cream); }
+    .char-card:active { transform: translateY(1px) scale(0.98); }
+    .char-card.selected {
+      background: var(--cream);
+      border-color: var(--sage);
+      box-shadow: 0 6px 0 var(--leaf-edge), 0 12px 22px rgba(77, 56, 38, 0.2);
+      transform: translateY(-3px);
+    }
+    .char-card[data-char="haum"].selected {
+      border-color: var(--honey-dark);
+      box-shadow: 0 6px 0 var(--honey-edge), 0 12px 22px rgba(77, 56, 38, 0.2);
+    }
+    .char-swatch {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      border: 2.5px solid var(--wood);
+      box-shadow: inset 0 -3px 0 rgba(77, 56, 38, 0.16);
+    }
+    .char-swatch.hasun { background: #3b5273; }
+    .char-swatch.haum { background: #f2c86b; }
+    .char-info { min-width: 0; flex: 1; }
+    .char-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .char-name {
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: clamp(16.5px, 3.4vw, 20px);
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .char-best {
+      font-size: 11px;
+      background: var(--cream-warm);
+      color: var(--ink-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(140, 109, 78, 0.3);
+      white-space: nowrap;
+    }
+    .char-trait {
+      font-size: clamp(11px, 2.2vw, 12.5px);
+      color: var(--ink-soft);
+      margin-top: 3px;
+      line-height: 1.28;
+    }
+    .char-check {
+      position: absolute;
+      top: -10px;
+      right: 12px;
+      background: var(--leaf-dark);
+      color: var(--cream);
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 2.5px solid var(--cream);
+      display: none;
+      box-shadow: 0 3px 0 rgba(56, 125, 63, 0.4);
+    }
+    .char-card[data-char="haum"] .char-check {
+      background: var(--honey-dark);
+      color: var(--ink);
+      box-shadow: 0 3px 0 rgba(179, 128, 20, 0.4);
+    }
+    .char-card.selected .char-check { display: inline-block; }
+
+    /* Animal Crossing Leaf-Green Primary Button */
+    .primary-btn {
+      width: 100%;
+      max-width: 310px;
+      border: 3.5px solid var(--cream);
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--leaf) 0%, var(--leaf-dark) 100%);
+      color: var(--cream);
+      text-shadow: 0 2px 0 var(--leaf-edge);
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(20px, 4.2vw, 25px);
+      padding: 12px 28px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--leaf-edge), 0 12px 20px rgba(77, 56, 38, 0.24);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+      letter-spacing: 0.6px;
+    }
+    .primary-btn:hover { filter: brightness(1.04); }
+    .primary-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--leaf-edge), 0 6px 12px rgba(77, 56, 38, 0.2);
+    }
+
+    /* Warm Honey-Yellow Secondary Button */
+    .secondary-btn {
+      width: 100%;
+      border: 3px solid var(--cream);
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--honey) 0%, var(--honey-dark) 100%);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: clamp(16px, 3.4vw, 19px);
+      padding: 11px 22px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--honey-edge), 0 10px 18px rgba(77, 56, 38, 0.2);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+    }
+    .secondary-btn:hover { filter: brightness(1.03); }
+    .secondary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--honey-edge), 0 5px 10px rgba(77, 56, 38, 0.18);
+    }
+
+    /* Warm Acorn-Beige Alternate Button */
+    .acorn-btn {
+      background: linear-gradient(180deg, var(--acorn) 0%, var(--acorn-dark) 100%);
+      box-shadow: 0 5px 0 var(--acorn-edge), 0 10px 18px rgba(77, 56, 38, 0.18);
+    }
+    .acorn-btn:active {
+      box-shadow: 0 2px 0 var(--acorn-edge), 0 5px 10px rgba(77, 56, 38, 0.16);
+    }
+
+    .controls-hint {
+      font-size: clamp(11px, 2.2vw, 13px);
+      color: var(--ink);
+      background: var(--cream-deep);
+      border: 2px solid var(--wood-light);
+      border-radius: 999px;
+      padding: 4px 14px;
+      text-align: center;
+      box-shadow: 0 3px 0 rgba(99, 73, 49, 0.15);
+    }
+
+    /* Modal screens (Pause / Game Over — Animal Crossing Parchment Card) */
+    .modal-screen {
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(58, 44, 32, 0.42);
+      pointer-events: auto;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 406px;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(rgba(140, 109, 78, 0.045) 2.2px, transparent 2.2px),
+        radial-gradient(rgba(140, 109, 78, 0.035) 2.2px, transparent 2.2px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      border: 4.5px solid var(--wood);
+      border-radius: 34px;
+      padding: 24px 22px 22px;
+      text-align: center;
+      box-shadow: 0 10px 0 var(--wood-dark), 0 22px 42px rgba(45, 32, 22, 0.34);
+      animation: modalPop 0.24s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.86) translateY(14px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .modal-title {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(24px, 5.5vw, 32px);
+      color: var(--ink);
+      letter-spacing: 0.4px;
+    }
+    .record-callout {
+      display: inline-block;
+      margin: 4px 0 14px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      background: var(--cream-warm);
+      color: var(--ink);
+      border: 2.5px solid var(--wood-light);
+    }
+    .record-callout.celebrate {
+      background: var(--honey);
+      color: var(--ink);
+      border-color: var(--honey-edge);
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 16px;
+      animation: pulseBadge 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes pulseBadge {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .result-box {
+      background: var(--cream-deep);
+      border: 2px solid var(--wood-light);
+      border-radius: 20px;
+      padding: 9px 10px;
+    }
+    .result-box .r-lbl {
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+    .result-box .r-val {
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 22px;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .best-records-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .best-mini {
+      background: var(--cream-warm);
+      border: 2px solid rgba(140, 109, 78, 0.35);
+      border-radius: 16px;
+      padding: 6px 4px;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .best-mini strong {
+      display: block;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--ink);
+      margin-top: 1px;
+    }
+    .best-mini.hl {
+      background: #fff0b8;
+      border: 2px solid var(--honey-dark);
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      align-items: center;
+    }
+    .modal-actions .primary-btn,
+    .modal-actions .secondary-btn {
+      max-width: 100%;
+    }
+
+    /* Offline / CDN error fallback */
+    #error-box {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: var(--cream-deep);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    #error-box.show { display: flex; }
+
+    /* Compact adjustments for very short landscape screens */
+    @media (max-height: 540px) {
+      .title-badge { display: none; }
+      .title-sign { padding: 7px 20px 8px; }
+      .game-title { font-size: 26px; }
+      .char-card { padding: 7px 10px; border-radius: 22px; }
+      .char-swatch { width: 36px; height: 36px; font-size: 18px; }
+      .primary-btn { padding: 9px 22px; font-size: 19px; }
+      .controls-hint { display: none; }
+      .pad-btn { width: 56px; height: 56px; }
+    }
+    @media (max-width: 480px) {
+      #hud-center {
+        top: calc(70px + var(--safe-top));
+        max-width: 92vw;
+      }
+      .stat-strip { padding: 5px 12px; gap: 8px; }
+      .icon-btn { width: 42px; height: 42px; font-size: 18px; border-radius: 15px; }
+      .title-sign { padding: 8px 18px 10px; border-radius: 28px; }
+      .title-leaf { width: 30px; height: 30px; top: -12px; right: -8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game-canvas" aria-label="하선·하음 구름 간식 런 3D 게임 화면"></canvas>
+    <div id="speed-lines" aria-hidden="true"></div>
+    <div id="bubble-layer" aria-hidden="true"></div>
+    <div id="toast-banner" role="status" aria-live="polite"></div>
+
+    <!-- Top Right Utility Controls (NookPhone-style rounded inline SVG icons) -->
+    <div id="top-controls">
+      <button id="btn-pad-toggle" class="icon-btn" type="button" title="하단 조작 버튼 ON/OFF" aria-label="하단 조작 버튼 켜기 끄기">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2.5" y="7" width="19" height="11" rx="5.5"/>
+          <path d="M8 10.2v4.6M5.7 12.5h4.6"/>
+          <circle cx="15.5" cy="11.2" r="1" fill="currentColor" stroke="none"/>
+          <circle cx="17.8" cy="13.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+      <button id="btn-mute" class="icon-btn" type="button" title="소리 켜기/끄기 (M)" aria-label="소리 켜기 끄기">
+        <svg class="ico-vol-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.5 9.5h3.5l4.8-3.8v12.6L8 14.5H4.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="currentColor" stroke="none"/>
+          <path d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/>
+        </svg>
+        <svg class="ico-vol-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.5 9.5h3.5l4.8-3.8v12.6L8 14.5H4.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="currentColor" stroke="none"/>
+          <path d="M16 9.5l5 5M21 9.5l-5 5"/>
+        </svg>
+      </button>
+      <button id="btn-pause" class="icon-btn hidden" type="button" title="일시정지 (P / Esc)" aria-label="일시정지">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="6" y="5" width="4.2" height="14" rx="2" fill="currentColor" stroke="none"/>
+          <rect x="13.8" y="5" width="4.2" height="14" rx="2" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Gameplay HUD -->
+    <div id="hud">
+      <div id="hud-left">
+        <div class="stat-strip">
+          <div class="stat-item">
+            <span class="stat-val" id="hud-dist">0</span>
+            <span class="stat-unit">m</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-label">점수</span>
+            <span class="stat-val" id="hud-score">0</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-label"><svg class="btn-ico" style="width:15px;height:15px;margin-right:2px;color:#e09f1f;vertical-align:-2px;" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.2.9-4.5 4.3 1.1 6.1L12 16.8l-5.5 2.9 1.1-6.1-4.5-4.3 6.2-.9z" fill="currentColor" stroke="none"/></svg></span>
+            <span class="stat-val" id="hud-snacks">0</span>
+          </div>
+        </div>
+        <div class="sub-pill" id="hud-goal-pill">
+          <span id="hud-time-icon">🌅</span>
+          <span id="hud-goal-text">첫 최고 기록에 도전!</span>
+        </div>
+      </div>
+
+      <div id="hud-center">
+        <div id="powerup-bars"></div>
+        <div id="combo-badge">COMBO x2!</div>
+      </div>
+
+      <!-- Optional On-Screen Buttons (PC Mouse & iPad/Mobile Touch) -->
+      <div id="touch-pad" class="visible" aria-label="보조 조작 버튼">
+        <div class="pad-group">
+          <button class="pad-btn" id="pad-left" type="button" aria-label="왼쪽으로 이동">
+            <span class="arrow">◀</span>
+            <span class="lbl">왼쪽</span>
+          </button>
+          <button class="pad-btn" id="pad-right" type="button" aria-label="오른쪽으로 이동">
+            <span class="arrow">▶</span>
+            <span class="lbl">오른쪽</span>
+          </button>
+        </div>
+        <div class="pad-group">
+          <button class="pad-btn roll-btn" id="pad-down" type="button" aria-label="구르기">
+            <span class="arrow">▼</span>
+            <span class="lbl">구르기</span>
+          </button>
+          <button class="pad-btn jump-btn" id="pad-up" type="button" aria-label="점프">
+            <span class="arrow">▲</span>
+            <span class="lbl">점프</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title / Character Select Screen -->
+    <section id="title-screen" class="screen active" aria-label="캐릭터 선택 화면">
+      <div class="title-header">
+        <div class="title-sign">
+          <svg class="title-leaf" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M52 10C30 8 13 22 12 44c0 4 3 7 7 7 22-1 36-18 33-41z" fill="#6cc474" stroke="#387d3f" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M40 24c4 3 8 2 11-1-1 7-4 12-9 16 1-5-1-10-2-15z" fill="#51aa5a"/>
+            <circle cx="40" cy="22" r="5" fill="#fff8e6"/>
+            <path d="M16 48c7-7 17-16 28-23" stroke="#fff8e6" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <path d="M14 50l-6 6" stroke="#634931" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <div class="title-badge">🌿 엄마·아빠와 함께하는 3D 하늘 산책 런</div>
+          <h1 class="game-title">하선·하음 <span>구름 간식 런!</span></h1>
+        </div>
+        <div class="best-bar">
+          <span>🏆 전체 최고 <strong id="title-best-overall">0m</strong></span>
+          <span>·</span>
+          <span>🌸 하선 <strong id="title-best-hasun">0m</strong></span>
+          <span>·</span>
+          <span>⭐ 하음 <strong id="title-best-haum">0m</strong></span>
+        </div>
+      </div>
+
+      <div class="title-bottom">
+        <div class="char-grid" role="radiogroup" aria-label="플레이할 캐릭터 선택">
+          <button class="char-card selected" id="card-hasun" data-char="hasun" type="button" role="radio" aria-checked="true">
+            <span class="char-check">선택됨</span>
+            <div class="char-swatch hasun" style="color:#fff6dc;">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="6.2" r="3.2"/><circle cx="17.5" cy="10.2" r="3.2"/>
+                <circle cx="15.4" cy="16.6" r="3.2"/><circle cx="8.6" cy="16.6" r="3.2"/>
+                <circle cx="6.5" cy="10.2" r="3.2"/><circle cx="12" cy="12" r="2.7" fill="#4f6b94"/>
+              </svg>
+            </div>
+            <div class="char-info">
+              <div class="char-name-row">
+                <span class="char-name">하선이</span>
+                <span class="char-best" id="card-best-hasun">0m</span>
+              </div>
+              <div class="char-trait">통통! 경쾌한 점프 탄력 · 구름 먼지</div>
+            </div>
+          </button>
+
+          <button class="char-card" id="card-haum" data-char="haum" type="button" role="radio" aria-checked="false">
+            <span class="char-check">선택됨</span>
+            <div class="char-swatch haum" style="color:#fff8e6;">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5c.8 4.4 2.1 5.7 6.5 6.5-4.4.8-5.7 2.1-6.5 6.5-.8-4.4-2.1-5.7-6.5-6.5 4.4-.8 5.7-2.1 6.5-6.5z"/>
+                <path d="M18.2 14.5c.4 1.9 1 2.5 2.9 2.9-1.9.4-2.5 1-2.9 2.9-.4-1.9-1-2.5-2.9-2.9 1.9-.4 2.5-1 2.9-2.9z"/>
+              </svg>
+            </div>
+            <div class="char-info">
+              <div class="char-name-row">
+                <span class="char-name">하음이</span>
+                <span class="char-best" id="card-best-haum">0m</span>
+              </div>
+              <div class="char-trait">반짝! 별가루 트레일 · 자석 범위 +</div>
+            </div>
+          </button>
+        </div>
+
+        <button class="primary-btn" id="btn-start" type="button"><svg class="btn-ico" style="width:21px;height:21px;" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 4.5C11.5 4 5.5 9 5 17c0 1.2 1 2 2 2 8-.5 13-6.5 12.5-14.5z" fill="currentColor" stroke="none"/><path d="M6.5 17.5c2.8-2.8 6.4-6 10.2-8.2" stroke="#51aa5a" stroke-width="2.2"/></svg>달리기 시작!</button>
+        <div class="controls-hint">키보드(←→↑↓ / WASD / Space) · 화면 드래그/스와이프 · 상단 패드 버튼으로 전환</div>
+      </div>
+    </section>
+
+    <!-- Pause Screen -->
+    <section id="pause-screen" class="screen modal-screen" aria-label="일시정지">
+      <div class="modal-card">
+        <h2 class="modal-title"><svg class="btn-ico" style="width:24px;height:24px;vertical-align:-4px;" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="4.5" height="15" rx="2" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4.5" height="15" rx="2" fill="currentColor" stroke="none"/></svg>잠시 쉬어가기</h2>
+        <p style="margin:0 0 18px; color:var(--ink-soft); font-size:15px;">구름 위에서 잠깐 숨을 골라요!</p>
+        <div class="modal-actions">
+          <button class="primary-btn" id="btn-resume" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.2l11 6.8-11 6.8z" fill="currentColor" stroke="none"/></svg>계속 달리기</button>
+          <button class="secondary-btn" id="btn-pause-restart" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4.8v4.8h-4.8"/></svg>다시 하기</button>
+          <button class="secondary-btn acorn-btn" id="btn-pause-select" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.8" fill="currentColor" stroke="none"/><path d="M5 19.2c.8-3.8 3.6-5.7 7-5.7s6.2 1.9 7 5.7" fill="currentColor" stroke="none"/></svg>캐릭터 선택</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Screen -->
+    <section id="gameover-screen" class="screen modal-screen" aria-label="게임 결과">
+      <div class="modal-card">
+        <h2 class="modal-title" id="go-title">앗, 쿵 했어요!</h2>
+        <div class="record-callout" id="go-callout">신기록까지 0 m 남았어요!</div>
+
+        <div class="result-grid">
+          <div class="result-box">
+            <div class="r-lbl">달린 거리</div>
+            <div class="r-val" id="go-dist">0m</div>
+          </div>
+          <div class="result-box">
+            <div class="r-lbl">획득 점수</div>
+            <div class="r-val" id="go-score">0</div>
+          </div>
+          <div class="result-box">
+            <div class="r-lbl">별사탕 간식</div>
+            <div class="r-val" id="go-snacks">0</div>
+          </div>
+          <div class="result-box">
+            <div class="r-lbl">최대 콤보</div>
+            <div class="r-val" id="go-combo">0</div>
+          </div>
+        </div>
+
+        <div class="best-records-row">
+          <div class="best-mini hl">🏆 전체 최고<strong id="go-best-overall">0m</strong></div>
+          <div class="best-mini">🌼 하선이<strong id="go-best-hasun">0m</strong></div>
+          <div class="best-mini">✨ 하음이<strong id="go-best-haum">0m</strong></div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="primary-btn" id="btn-retry" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4.8v4.8h-4.8"/></svg>다시 하기</button>
+          <button class="secondary-btn" id="btn-select-char" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.8" fill="currentColor" stroke="none"/><path d="M5 19.2c.8-3.8 3.6-5.7 7-5.7s6.2 1.9 7 5.7" fill="currentColor" stroke="none"/></svg>캐릭터 선택</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fallback if Three.js CDN cannot load -->
+    <div id="error-box">
+      <div class="modal-card">
+        <h2 class="modal-title">3D 엔진을 불러오지 못했어요</h2>
+        <p style="color:var(--ink-soft); line-height:1.5;">
+          인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.<br />
+          (Three.js r128 CDN이 필요합니다.)
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r128 Stable CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    if (typeof THREE === 'undefined') {
+      document.getElementById('error-box').classList.add('show');
+      return;
+    }
+
+    /* =========================================================================
+       1. CHARACTER_CONFIG — 참고 이미지(hasun/haum/mom/dad.png)에서 추출한
+          색상·비율·개성 설정값 (여기를 수정하면 3D 캐릭터가 즉시 반영됩니다)
+       ========================================================================= */
+    const CHARACTER_CONFIG = {
+      hasun: {
+        name: '하선이',
+        scale: 0.96,
+        headRadius: 0.46,        // 머리 1 : 몸통 0.78 : 다리 0.44 동물의 숲 주민 비율
+        torsoHeight: 0.70,
+        torsoRadiusTop: 0.21,
+        torsoRadiusBottom: 0.35,
+        legLength: 0.40,
+        armLength: 0.34,
+        colors: {
+          skin: 0xfde2cc,
+          blush: 0xf7a494,
+          hair: 0x4a372e,
+          hairHighlight: 0x624a3e,
+          eye: 0x3b251b,
+          mouth: 0xffffff,       // 활짝 웃는 하얀 치아 미소
+          mouthRim: 0xc97b70,
+          innerTop: 0x2d3340,    // 목 부분 짙은 네이비 이너
+          sleeve: 0xf8eed8,      // 크림/아이보리 긴팔 소매
+          vest: 0x2f415e,        // 네이비 꽃무늬 조끼
+          vestTrim: 0xf6ebd4,    // 크림색 파이핑/단추/꽃
+          flowerCenter: 0x4a5d7c,
+          pants: 0xf6ebd4,       // 크림 와이드 반바지/큐롯
+          shoe: 0xf9f8f6,        // 흰색 운동화
+          shoeAccent: 0x354259,  // 네이비 포인트
+          sole: 0xd9cfc2
+        },
+        gameplay: {
+          jumpForce: 15.8,       // 경쾌한 점프 탄력 보너스
+          gravity: 39.5,
+          baseMagnetRadius: 1.25,
+          itemMagnetRadius: 6.2,
+          extraDust: true,
+          starTrail: false
+        }
+      },
+      haum: {
+        name: '하음이',
+        scale: 0.90,
+        headRadius: 0.46,
+        torsoHeight: 0.68,
+        torsoRadiusTop: 0.21,
+        torsoRadiusBottom: 0.35,
+        legLength: 0.39,
+        armLength: 0.33,
+        colors: {
+          skin: 0xfde0ca,
+          blush: 0xf6a090,
+          hair: 0x42332c,
+          hairHighlight: 0x59453b,
+          eye: 0x3b251b,
+          mouth: 0xe0827a,       // 핑크빛 활짝 연 입
+          teeth: 0xffffff,
+          glasses: 0x9c7f5b,     // 얇은 둥근 골드/브론즈 안경테
+          pinYellow: 0xffd966,   // 노랑/핑크 핀
+          pinPink: 0xff9eb5,
+          pinBlue: 0x7fd1f2,     // 하늘색 핀
+          pinHeart: 0xff85a1,
+          top: 0xf9efd8,         // 크림색 맨투맨
+          topRib: 0xeee0c3,
+          puppyFur: 0xfdf5e4,    // 가슴 강아지 패치
+          puppyEar: 0xb08463,
+          puppyDot: 0x4a352a,
+          pants: 0x6f97b8,       // 연청 데님 바지
+          cuff: 0x9abbd6,        // 롤업 밑단
+          shoe: 0xefe1c6,        // 베이지 크림 운동화
+          shoeToe: 0xf9f8f5,
+          sole: 0xcabaa4
+        },
+        gameplay: {
+          jumpForce: 14.5,
+          gravity: 40.5,
+          baseMagnetRadius: 2.35, // 자석 범위 소폭 보너스
+          itemMagnetRadius: 7.9,  // 자석 아이템도 넓게!
+          extraDust: false,
+          starTrail: true         // 별가루 트레일
+        }
+      },
+      mom: {
+        name: '엄마',
+        scale: 1.24,             // 같은 주민 비율감에서 자연스럽게 큰 어른 키
+        headRadius: 0.46,
+        torsoHeight: 0.72,
+        torsoRadiusTop: 0.21,
+        torsoRadiusBottom: 0.34,
+        legLength: 0.41,
+        armLength: 0.36,
+        colors: {
+          skin: 0xfde0ca,
+          blush: 0xf7a494,
+          hair: 0x3e302a,
+          hairHighlight: 0x57433a,
+          eye: 0x3b251b,         // 반달 눈웃음
+          mouth: 0xe5867e,
+          teeth: 0xffffff,
+          shirt: 0xf7f6f2,       // 흰색 카라 셔츠
+          vest: 0x2f313d,        // 짙은 차콜/네이비 니트 조끼
+          vestRib: 0x23252f,
+          pants: 0x36302d,       // 짙은 브라운/차콜 슬랙스
+          shoe: 0xf3f1ee,
+          shoeAccent: 0xd9d6e0,
+          sole: 0xd7cfc6
+        }
+      },
+      dad: {
+        name: '아빠',
+        scale: 1.35,             // 같은 주민 비율감에서 가장 큰 든든한 키
+        headRadius: 0.46,
+        torsoHeight: 0.72,
+        torsoRadiusTop: 0.24,
+        torsoRadiusBottom: 0.35,
+        legLength: 0.41,
+        armLength: 0.38,
+        colors: {
+          skin: 0xfbd9bd,
+          blush: 0xf29f8d,
+          hair: 0x392d27,
+          hairHighlight: 0x504038,
+          eye: 0x38241a,         // 반달 눈웃음
+          mouth: 0xe28179,
+          teeth: 0xffffff,
+          browFrame: 0x473326,   // 하금테 상단 굵은 다크브라운 테
+          lowerFrame: 0x74706c,  // 하단 얇은 메탈 테
+          hoodie: 0xa67c68,      // 따뜻한 모카/브라운 후드티
+          hoodieString: 0xf4ede4,
+          jacket: 0x2b2f38,      // 다크 차콜/블랙 집업 재킷
+          zipper: 0x9aa2ad,
+          pants: 0x5a82a6,       // 중청 롤업 청바지
+          cuff: 0x88aecb,
+          shoe: 0x3a404d,        // 네이비/차콜 운동화
+          shoeToe: 0xf4f4f2,
+          sole: 0xc9c6c0
+        }
+      }
+    };
+
+    /* =========================================================================
+       2. CONSTANTS & STORAGE
+       ========================================================================= */
+    const LANE_WIDTH = 2.65;
+    const LANES = [-LANE_WIDTH, 0, LANE_WIDTH];
+    const DIST_SCALE = 0.62;      // world units -> meters
+    const TRACK_SEG_LEN = 20;
+    const TRACK_SEG_COUNT = 10;
+    const BASE_SPEED = 17.5;
+    const MAX_SPEED = 36.0;
+    const BOOST_SPEED_ADD = 16.5;
+    const STORAGE_KEY = 'sky_snack_run_records_v1';
+    const PAD_PREF_KEY = 'sky_snack_run_pad_v1';
+
+    const CHEER_LINES = {
+      combo: ['최고야!', '우와 잘한다!', '반짝반짝!', '멋지다!', '신난다!'],
+      record: ['신기록 축하해!', '최고 기록 달성!', '정말 대단해!', '만세!!'],
+      start: ['파이팅!', '힘차게 달려!', '조심해서 가자!', '화이팅!!'],
+      warn: ['조심해!', '점프 점프!', '집중해!', '잘 피했어!'],
+      item: ['우와 아이템!', '슈퍼 파워!', '더 빠르게!']
+    };
+
+    // Sky 4-stage palette: Morning -> Day -> Sunset -> Night (calm, vivid, glare-free)
+    const SKY_STAGES = [
+      {
+        name: '아침', icon: '🌅',
+        top: new THREE.Color(0x5ea9d1),
+        bottom: new THREE.Color(0xc9e6d6),
+        fog: new THREE.Color(0xdbe8d8),
+        hemiSky: new THREE.Color(0xcce6f4),
+        hemiGround: new THREE.Color(0xc4a982),
+        dir: new THREE.Color(0xffe7c2),
+        dirInt: 0.84, hemiInt: 0.54, starAlpha: 0.0
+      },
+      {
+        name: '낮', icon: '☀️',
+        top: new THREE.Color(0x3f95cc),
+        bottom: new THREE.Color(0xa9dfcf),
+        fog: new THREE.Color(0xb8dfd8),
+        hemiSky: new THREE.Color(0xdcf0fa),
+        hemiGround: new THREE.Color(0xa6bd8c),
+        dir: new THREE.Color(0xfff0d4),
+        dirInt: 0.88, hemiInt: 0.58, starAlpha: 0.0
+      },
+      {
+        name: '노을', icon: '🌇',
+        top: new THREE.Color(0x52528c),
+        bottom: new THREE.Color(0xe38f6b),
+        fog: new THREE.Color(0xdc9a7c),
+        hemiSky: new THREE.Color(0xf0b594),
+        hemiGround: new THREE.Color(0x7c5f78),
+        dir: new THREE.Color(0xf5a35c),
+        dirInt: 0.82, hemiInt: 0.52, starAlpha: 0.28
+      },
+      {
+        name: '밤', icon: '🌙',
+        top: new THREE.Color(0x1b244a),
+        bottom: new THREE.Color(0x3f4c7d),
+        fog: new THREE.Color(0x384472),
+        hemiSky: new THREE.Color(0x889ce0),
+        hemiGround: new THREE.Color(0x3d4366),
+        dir: new THREE.Color(0xb8c9f0),
+        dirInt: 0.78, hemiInt: 0.50, starAlpha: 0.95
+      }
+    ];
+    const STAGE_DIST_METERS = 140; // Every ~140m shifts to next time of day
+
+    function loadRecords() {
+      const fallback = { overall: 0, hasun: 0, haum: 0 };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          overall: Math.max(0, Math.floor(Number(parsed.overall) || 0)),
+          hasun: Math.max(0, Math.floor(Number(parsed.hasun) || 0)),
+          haum: Math.max(0, Math.floor(Number(parsed.haum) || 0))
+        };
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveRecords(rec) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rec));
+      } catch (e) {
+        // Ignore storage quota / private mode errors
+      }
+    }
+
+    function loadPadPref() {
+      try {
+        const raw = localStorage.getItem(PAD_PREF_KEY);
+        if (raw === null) return true; // default ON so mouse/touch users immediately find it
+        return raw === '1';
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function savePadPref(on) {
+      try {
+        localStorage.setItem(PAD_PREF_KEY, on ? '1' : '0');
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       3. WEB AUDIO API SYNTHESIZER — 4-Track Casual BGM (currentTime scheduler)
+          + Warm Lowpass/Delay Bus + Expressive SFX
+       ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.sfxBus = null;
+        this.bgmBus = null;
+        this.delayNode = null;
+        this.noiseBuffer = null;
+        this.muted = false;
+
+        // Lookahead scheduler state (16th-note grid, 8 bars = 128 steps)
+        this.schedTimer = null;
+        this.bgmActive = false;
+        this.boostMode = false;
+        this.step = 0;
+        this.nextNoteTime = 0;
+        this.lookaheadSec = 0.12;
+        this.schedIntervalMs = 25;
+
+        // MIDI note helper
+        const N = (midi) => (midi ? 440 * Math.pow(2, (midi - 69) / 12) : 0);
+        // Named pitches for readable, joyful 8-bar C-G-Am-F-C-G-F-G loop
+        const _ = 0;
+        const C3=N(48), D3=N(50), E3=N(52), F3=N(53), G3=N(55), A3=N(57), B3=N(59);
+        const C4=N(60), D4=N(62), E4=N(64), F4=N(65), G4=N(67), A4=N(69), B4=N(71);
+        const C5=N(72), D5=N(74), E5=N(76), F5=N(77), G5=N(79), A5=N(81), B5=N(83), C6=N(84);
+
+        // Track 1: Marimba / Xylophone main melody (128 x 16th notes = 8 bars)
+        this.melody = [
+          // Bar 1 (C)
+          E5, _, G5, _, C6, _, G5, _, E5, _, C5, _, D5, _, E5, _,
+          // Bar 2 (G)
+          D5, _, G5, _, B5, _, A5, _, G5, _, _, _, D5, _, E5, _,
+          // Bar 3 (Am)
+          C5, _, E5, _, A5, _, G5, _, E5, _, C5, _, D5, _, E5, _,
+          // Bar 4 (F)
+          F5, _, A5, _, G5, _, F5, _, E5, _, D5, _, C5, _, _, _,
+          // Bar 5 (C)
+          G5, _, E5, _, G5, _, C6, _, B5, _, A5, _, G5, _, E5, _,
+          // Bar 6 (G)
+          D5, _, F5, _, A5, _, G5, _, G5, _, B5, _, D5, _, _, _,
+          // Bar 7 (Am -> F feel)
+          A5, _, _, G5, A5, _, C6, _, F5, _, _, E5, F5, _, A5, _,
+          // Bar 8 (G7 -> C turnaround)
+          G5, _, E5, _, D5, _, E5, _, G5, _, _, _, _, _, _, _
+        ];
+
+        // Track 2: 8-bar chord arpeggio (1 chord per bar, broken triads)
+        this.chords = [
+          [C4, E4, G4, C5], // C
+          [G3, B3, D4, G4], // G
+          [A3, C4, E4, A4], // Am
+          [F3, A3, C4, F4], // F
+          [C4, E4, G4, C5], // C
+          [G3, B3, D4, G4], // G
+          [F3, A3, C4, F4], // F
+          [G3, B3, D4, F4]  // G7
+        ];
+
+        // Track 4: Bouncy root/fifth bass per bar (root, fifth, octave)
+        this.bassRoots = [
+          [C3, G3, C4], // C
+          [G3, D3, G3], // G
+          [A3, E3, A3], // Am
+          [F3, C3, F3], // F
+          [C3, G3, C4], // C
+          [G3, D3, G3], // G
+          [F3, C3, F3], // F
+          [G3, D3, B3]  // G7
+        ];
+
+        // Combo snack ascending major scale (C5 -> G6)
+        this.snackScale = [C5, D5, E5, F5, G5, A5, B5, C6, N(86), N(88), N(89), N(91)];
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this._buildGraph();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      _buildGraph() {
+        const ctx = this.ctx;
+        this.master = ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 0.88;
+
+        // Gentle master warmth lowpass so synth tones feel soft & woody
+        const masterLP = ctx.createBiquadFilter();
+        masterLP.type = 'lowpass';
+        masterLP.frequency.value = 7200;
+        masterLP.Q.value = 0.5;
+
+        this.master.connect(masterLP);
+        masterLP.connect(ctx.destination);
+
+        this.bgmBus = ctx.createGain();
+        this.bgmBus.gain.value = 0.58;
+        this.bgmBus.connect(this.master);
+
+        this.sfxBus = ctx.createGain();
+        this.sfxBus.gain.value = 0.92;
+        this.sfxBus.connect(this.master);
+
+        // Short airy echo (DelayNode) for sparkle without muddiness
+        const delay = ctx.createDelay(0.5);
+        delay.delayTime.value = 0.19;
+        const fb = ctx.createGain();
+        fb.gain.value = 0.24;
+        const dFilter = ctx.createBiquadFilter();
+        dFilter.type = 'lowpass';
+        dFilter.frequency.value = 2500;
+        const wet = ctx.createGain();
+        wet.gain.value = 0.18;
+
+        delay.connect(dFilter);
+        dFilter.connect(fb);
+        fb.connect(delay);
+        dFilter.connect(wet);
+        wet.connect(this.master);
+        this.delayNode = delay;
+
+        // Shared 1-second white noise buffer for drums/whoosh
+        const len = ctx.sampleRate;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+        this.noiseBuffer = buf;
+      }
+
+      setMuted(m) {
+        this.muted = m;
+        if (this.master && this.ctx) {
+          this.master.gain.setTargetAtTime(m ? 0 : 0.88, this.ctx.currentTime, 0.02);
+        }
+        if (m) this.stopBgm();
+        else if (this.bgmActive) this._startScheduler();
+      }
+
+      startBgm() {
+        this.bgmActive = true;
+        if (this.muted || this.schedTimer) return;
+        this._startScheduler();
+      }
+
+      stopBgm() {
+        if (this.schedTimer) {
+          clearInterval(this.schedTimer);
+          this.schedTimer = null;
+        }
+      }
+
+      pauseBgm() {
+        this.bgmActive = false;
+        this.stopBgm();
+      }
+
+      _startScheduler() {
+        if (this.schedTimer) return;
+        if (this.ctx) {
+          this.nextNoteTime = this.ctx.currentTime + 0.04;
+        }
+        this.schedTimer = setInterval(() => this._schedulerTick(), this.schedIntervalMs);
+      }
+
+      _schedulerTick() {
+        if (!this.bgmActive || this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        if (this.nextNoteTime < this.ctx.currentTime - 0.15) {
+          this.nextNoteTime = this.ctx.currentTime + 0.02;
+        }
+        const bpm = this.boostMode ? 148 : 124;
+        const secPer16th = 60 / bpm / 4;
+
+        while (this.nextNoteTime < this.ctx.currentTime + this.lookaheadSec) {
+          this._scheduleStep(this.step, this.nextNoteTime, secPer16th);
+          this.nextNoteTime += secPer16th;
+          this.step = (this.step + 1) % 128;
+        }
+      }
+
+      _scheduleStep(step, t, dur16) {
+        const bar = Math.floor(step / 16);
+        const s = step % 16; // 0..15 within bar
+
+        // 1) Main Melody: bright wooden marimba/xylophone
+        const mFreq = this.melody[step];
+        if (mFreq) {
+          this._playMarimba(mFreq, t, dur16 * 2.1, 0.16);
+        }
+
+        // 2) Chord Arpeggio: sparkling soft plucks
+        const chord = this.chords[bar];
+        const arpPattern = [0, 1, 2, 3, 2, 1, 0, 2];
+        if (this.boostMode) {
+          const note = chord[arpPattern[s % 8]];
+          this._playPluck(note * (s % 4 === 3 ? 2 : 1), t, dur16 * 1.1, 0.052);
+        } else if (s % 2 === 0) {
+          const note = chord[arpPattern[s / 2]];
+          this._playPluck(note, t, dur16 * 1.8, 0.055);
+        }
+
+        // 3) Rhythm: soft kick, cute clap/snare, crisp hi-hat (16ths during boost!)
+        if (s === 0 || s === 6 || s === 8 || (this.boostMode && s === 14)) {
+          this._playKick(t, s === 0 || s === 8 ? 0.22 : 0.14);
+        }
+        if (s === 4 || s === 12) {
+          this._playClap(t, 0.10);
+        }
+        if (this.boostMode) {
+          this._playHat(t, s % 2 === 0 ? 0.055 : 0.032, s % 4 === 2 ? 0.06 : 0.03);
+        } else if (s % 2 === 0) {
+          this._playHat(t, s % 4 === 2 ? 0.042 : 0.024, 0.035);
+        }
+
+        // 4) Bouncy Bassline
+        const [root, fifth, oct] = this.bassRoots[bar];
+        if (s === 0 || s === 8) this._playBass(root, t, dur16 * 2.2, 0.17);
+        else if (s === 3 || s === 11) this._playBass(fifth, t, dur16 * 1.6, 0.13);
+        else if (s === 6 || s === 14) this._playBass(oct, t, dur16 * 1.5, 0.12);
+      }
+
+      _playMarimba(freq, t, dur, vol) {
+        const ctx = this.ctx;
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const g = ctx.createGain();
+        const og = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * 1.012, t);
+        osc.frequency.exponentialRampToValueAtTime(freq, t + 0.014);
+
+        over.type = 'triangle';
+        over.frequency.setValueAtTime(freq * 4, t);
+        og.gain.setValueAtTime(vol * 0.18, t);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        osc.connect(g);
+        over.connect(og);
+        og.connect(this.bgmBus);
+        g.connect(this.bgmBus);
+        if (this.delayNode) g.connect(this.delayNode);
+
+        osc.start(t); osc.stop(t + dur + 0.02);
+        over.start(t); over.stop(t + 0.06);
+      }
+
+      _playPluck(freq, t, dur, vol) {
+        const ctx = this.ctx;
+        const osc = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(freq * 4.5, t);
+        flt.frequency.exponentialRampToValueAtTime(freq * 1.4, t + dur);
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        osc.connect(flt);
+        flt.connect(g);
+        g.connect(this.bgmBus);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+
+      _playBass(freq, t, dur, vol) {
+        const ctx = this.ctx;
+        const osc = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(420, t);
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        osc.connect(flt);
+        flt.connect(g);
+        g.connect(this.bgmBus);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+
+      _playKick(t, vol) {
+        const ctx = this.ctx;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(142, t);
+        osc.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+        osc.connect(g);
+        g.connect(this.bgmBus);
+        osc.start(t); osc.stop(t + 0.16);
+      }
+
+      _playClap(t, vol) {
+        if (!this.noiseBuffer) return;
+        const ctx = this.ctx;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1450;
+        bp.Q.value = 1.2;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
+        src.connect(bp); bp.connect(g); g.connect(this.bgmBus);
+        src.start(t); src.stop(t + 0.11);
+      }
+
+      _playHat(t, vol, dur = 0.035) {
+        if (!this.noiseBuffer) return;
+        const ctx = this.ctx;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 6400;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(hp); hp.connect(g); g.connect(this.bgmBus);
+        src.start(t); src.stop(t + dur + 0.01);
+      }
+
+      _sfxTone(freq, dur, type = 'triangle', vol = 0.14, delay = 0, slideTo = null, sendEcho = false) {
+        if (this.muted || !this.ctx || !this.sfxBus || !freq) return;
+        const t0 = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g);
+        g.connect(this.sfxBus);
+        if (sendEcho && this.delayNode) g.connect(this.delayNode);
+        osc.start(t0); osc.stop(t0 + dur + 0.02);
+      }
+
+      _sfxNoise(dur, freqStart, freqEnd, vol = 0.08, type = 'bandpass') {
+        if (this.muted || !this.ctx || !this.noiseBuffer || !this.sfxBus) return;
+        const t0 = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = type;
+        flt.frequency.setValueAtTime(freqStart, t0);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), t0 + dur);
+        flt.Q.value = 1.4;
+        const g = ctxGain(this.ctx, t0, dur, vol);
+        src.connect(flt); flt.connect(g); g.connect(this.sfxBus);
+        src.start(t0); src.stop(t0 + dur + 0.02);
+      }
+
+      playClick() {
+        this._sfxTone(620, 0.065, 'sine', 0.11, 0, 930);
+        this._sfxTone(1240, 0.045, 'triangle', 0.04, 0.015, 1480);
+      }
+      playLane() {
+        this._sfxTone(400, 0.055, 'sine', 0.085, 0, 580);
+        this._sfxNoise(0.05, 1600, 900, 0.025);
+      }
+      playJump() {
+        this._sfxTone(330, 0.16, 'sine', 0.16, 0, 760, true);
+        this._sfxTone(495, 0.13, 'triangle', 0.08, 0.02, 990);
+        this._sfxNoise(0.09, 900, 2400, 0.03);
+      }
+      playRoll() {
+        this._sfxNoise(0.18, 1800, 420, 0.075);
+        this._sfxTone(360, 0.13, 'sine', 0.09, 0, 180);
+      }
+      playSnack(combo) {
+        const idx = Math.min(Math.max(0, combo - 1), this.snackScale.length - 1);
+        const f = this.snackScale[idx];
+        this._sfxTone(f, 0.14, 'sine', 0.14, 0, null, true);
+        this._sfxTone(f * 2, 0.10, 'triangle', 0.045, 0.018);
+      }
+      playItem() {
+        [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+          this._sfxTone(f, 0.22, 'sine', 0.11, i * 0.042, null, true);
+          this._sfxTone(f * 2, 0.12, 'triangle', 0.03, i * 0.042);
+        });
+      }
+      playSmash() {
+        this._sfxTone(220, 0.14, 'triangle', 0.16, 0, 620);
+        this._sfxTone(880, 0.10, 'sine', 0.10, 0.02, 440, true);
+        this._sfxNoise(0.11, 2200, 500, 0.07);
+      }
+      playRecord() {
+        const seq = [
+          [523.25, 659.25, 0, 0.11],
+          [659.25, 783.99, 0.09, 0.11],
+          [783.99, 1046.5, 0.18, 0.12],
+          [1046.5, 1318.5, 0.28, 0.20],
+          [783.99, 987.77, 0.44, 0.11],
+          [1046.5, 1567.98, 0.54, 0.44]
+        ];
+        seq.forEach(([f1, f2, d, dur]) => {
+          this._sfxTone(f1, dur, 'triangle', 0.14, d, null, true);
+          this._sfxTone(f2, dur, 'sine', 0.09, d, null, true);
+        });
+      }
+      playCrash() {
+        this._sfxTone(260, 0.20, 'triangle', 0.18, 0, 95);
+        this._sfxTone(195, 0.30, 'sine', 0.15, 0.07, 68);
+        this._sfxNoise(0.16, 1200, 260, 0.09);
+      }
+      // Cute Animal Crossing "Animalese" style 2~3 note high-pitched pip/bloop
+      playCheerVoice(isMom = true) {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const base = isMom ? 780 : 610;
+        const count = 2 + Math.floor(Math.random() * 2); // 2 or 3 syllables
+        const steps = [1.0, 1.12, 1.26, 1.34, 1.5];
+        for (let i = 0; i < count; i++) {
+          const ratio = steps[Math.floor(Math.random() * steps.length)];
+          const f = base * ratio;
+          const slide = f * (i === count - 1 ? 1.18 : (0.94 + Math.random() * 0.16));
+          this._sfxTone(f, 0.068, 'sine', 0.085, i * 0.072, slide, true);
+          this._sfxTone(f * 1.5, 0.045, 'triangle', 0.025, i * 0.072 + 0.008, slide * 1.5);
+        }
+      }
+    }
+
+    function ctxGain(ctx, t0, dur, vol) {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      return g;
+    }
+
+    const sound = new SoundEngine();
+
+    /* =========================================================================
+       4. TOON SHADING, PROCEDURAL CANVASTEXTURES & SD 3D CHARACTER BUILDER
+          (512x512 매끈한 얼굴 텍스처 + 볼륨 둥근 헤어 + 2~2.5등신 SD 비율 + 3단계 툰)
+       ========================================================================= */
+    function hexCss(n) {
+      return '#' + n.toString(16).padStart(6, '0');
+    }
+
+    // 3-step cozy storybook gradient ramp with deep shadow band for crisp depth
+    const toonGradientMap = (() => {
+      const data = new Uint8Array([
+        122, 114, 128, 255, // 또렷하고 깊은 따뜻한 그림자 (118~126)
+        204, 198, 204, 255, // 차분한 중간톤
+        250, 248, 244, 255  // 눈부시지 않은 부드러운 밝은톤
+      ]);
+      const tex = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+      return tex;
+    })();
+
+    const matCache = new Map();
+    function getMat(color, opts = {}) {
+      const key = `t_${color}_${opts.emissive || 0}_${opts.emissiveIntensity || 0}_${opts.opacity ?? 1}_${opts.side || 0}`;
+      if (matCache.has(key)) return matCache.get(key);
+      const params = {
+        color,
+        gradientMap: toonGradientMap
+      };
+      if (opts.emissive) {
+        params.emissive = opts.emissive;
+        params.emissiveIntensity = opts.emissiveIntensity ?? 0.42;
+      }
+      if (opts.opacity !== undefined && opts.opacity < 1) {
+        params.transparent = true;
+        params.opacity = opts.opacity;
+      }
+      if (opts.side) params.side = opts.side;
+      const m = new THREE.MeshToonMaterial(params);
+      matCache.set(key, m);
+      return m;
+    }
+
+    // Subtle warm-brown BackSide ink outline shader for SD character crispness
+    const outlineMatCache = new Map();
+    function getOutlineMat(thickness = 0.007, colorHex = 0x4b3329) {
+      const key = `${thickness}_${colorHex}`;
+      if (outlineMatCache.has(key)) return outlineMatCache.get(key);
+      const m = new THREE.ShaderMaterial({
+        uniforms: {
+          uThickness: { value: thickness },
+          uColor: { value: new THREE.Color(colorHex) }
+        },
+        vertexShader: `
+          uniform float uThickness;
+          void main() {
+            vec3 pos = position + normal * uThickness;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          void main() {
+            gl_FragColor = vec4(uColor, 1.0);
+          }
+        `,
+        side: THREE.BackSide
+      });
+      outlineMatCache.set(key, m);
+      return m;
+    }
+
+    function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, cast = true, outline = 0) {
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(rx, ry, rz);
+      mesh.scale.set(sx, sy, sz);
+      if (cast) mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      if (outline > 0) {
+        const shell = new THREE.Mesh(geo, getOutlineMat(outline));
+        shell.castShadow = false;
+        shell.receiveShadow = false;
+        mesh.add(shell);
+      }
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // Smooth capsule helper (Three.js r128 compatible) with optional outline
+    function makeCapsule(radius, length, mat, radialSegs = 14, outline = 0) {
+      const g = new THREE.Group();
+      const cylLen = Math.max(0.01, length - radius * 2);
+      const cylGeo = new THREE.CylinderGeometry(radius, radius, cylLen, radialSegs);
+      const sphGeo = new THREE.SphereGeometry(radius, radialSegs, 10);
+      addMesh(g, cylGeo, mat, 0, 0, 0, 0, 0, 0, 1, 1, 1, true, outline);
+      addMesh(g, sphGeo, mat, 0, cylLen * 0.5, 0, 0, 0, 0, 1, 1, 1, true, outline);
+      addMesh(g, sphGeo, mat, 0, -cylLen * 0.5, 0, 0, 0, 0, 1, 1, 1, true, outline);
+      return g;
+    }
+
+    // Smooth curved, softly tapered hair lock (no sharp cones or hollow cylinders!)
+    function addHairLock(parent, rawPts, rStart, rMid, rEnd, mat, tubularSegs = 14, radialSegs = 10, outline = 0.0065) {
+      const pts = rawPts.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const geo = new THREE.TubeGeometry(curve, tubularSegs, 1.0, radialSegs, false);
+      const pos = geo.attributes.position;
+      const ringStride = radialSegs + 1;
+      for (let i = 0; i <= tubularSegs; i++) {
+        const t = i / tubularSegs;
+        // Smooth quadratic interpolation through rStart -> rMid -> rEnd
+        const r = (1 - t) * (1 - t) * rStart + 2 * (1 - t) * t * rMid + t * t * rEnd;
+        const c = curve.getPointAt(t);
+        for (let j = 0; j < ringStride; j++) {
+          const idx = i * ringStride + j;
+          pos.setXYZ(
+            idx,
+            c.x + (pos.getX(idx) - c.x) * r,
+            c.y + (pos.getY(idx) - c.y) * r,
+            c.z + (pos.getZ(idx) - c.z) * r
+          );
+        }
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+      addMesh(parent, geo, mat, 0, 0, 0, 0, 0, 0, 1, 1, 1, true, outline);
+      // Soft rounded end-caps so hair tips are velvety & plush
+      const p0 = pts[0];
+      const p1 = pts[pts.length - 1];
+      if (rStart > 0.025) addMesh(parent, new THREE.SphereGeometry(rStart * 0.98, 10, 8), mat, p0.x, p0.y, p0.z, 0, 0, 0, 1, 1, 1, true, outline);
+      if (rEnd > 0.025) addMesh(parent, new THREE.SphereGeometry(rEnd * 1.02, 10, 8), mat, p1.x, p1.y, p1.z, 0, 0, 0, 1, 1, 1, true, outline);
+    }
+
+    // Rounded head sphere with full 512x512 UV mapped cleanly to the front hemisphere (+Z)
+    function makeFrontFaceSphereGeo(radius) {
+      const geo = new THREE.SphereGeometry(radius, 36, 28);
+      geo.rotateY(-Math.PI / 2); // puts u=0.5 right at +Z (front)
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < uv.count; i++) {
+        const u = uv.getX(i);
+        // Remap front hemisphere [0.25..0.75] -> [0.008..0.992] for 1:1 aspect & double sharpness
+        const uNew = Math.max(0.008, Math.min(0.992, (u - 0.5) * 2.0 + 0.5));
+        uv.setX(i, uNew);
+      }
+      uv.needsUpdate = true;
+      return geo;
+    }
+
+    // Plump Animal Crossing A-line bell-shaped torso (LatheGeometry, u=0.5 -> +Z front)
+    function makeBeanTorsoGeo(h, rTop, rBot) {
+      const pts = [];
+      const steps = 16;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps; // 0 = bottom, 1 = top
+        const y = (t - 0.5) * h;
+        let r;
+        if (t < 0.14) {
+          // Soft rounded bottom hem
+          const k = t / 0.14;
+          r = rBot * 0.96 * Math.sin(k * Math.PI * 0.5);
+        } else if (t > 0.88) {
+          // Soft rounded collar/shoulder slope
+          const k = (1 - t) / 0.12;
+          r = rTop * 0.92 * Math.sin(k * Math.PI * 0.5);
+        } else {
+          // Gentle A-line bell flare from snug shoulders down to plump lower body
+          const k = (t - 0.14) / 0.74; // 0 bottom -> 1 top
+          const bell = Math.pow(1 - k, 1.35);
+          const puff = Math.sin(k * Math.PI) * 0.032;
+          r = rTop + (rBot - rTop) * bell + puff;
+        }
+        pts.push(new THREE.Vector2(Math.max(0.004, r), y));
+      }
+      const geo = new THREE.LatheGeometry(pts, 28);
+      geo.rotateY(Math.PI);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 512x512 Animal Crossing Villager style CanvasTexture face (simple, warm, adorable)
+    function createFaceTexture(type, expr) {
+      const cfg = CHARACTER_CONFIG[type];
+      const C = cfg.colors;
+      const cv = document.createElement('canvas');
+      cv.width = 512;
+      cv.height = 512;
+      const ctx = cv.getContext('2d');
+
+      // Base skin fill (seamless across entire sphere)
+      ctx.fillStyle = hexCss(C.skin);
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Simple, soft round peach blush circles (no anime hatch lines)
+      const blushColor = hexCss(C.blush);
+      [-1, 1].forEach(s => {
+        const bx = 256 + s * 102;
+        const by = 294;
+        ctx.fillStyle = blushColor + '99';
+        ctx.beginPath();
+        ctx.arc(bx, by, 28, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const isKid = (type === 'hasun' || type === 'haum');
+      const eyeY = 252;
+      const eyeSep = isKid ? 72 : 70;
+
+      // Short, gentle curved eyebrows
+      const browLift = expr === 'surprised' ? -16 : (expr === 'run' || expr === 'excited' ? -6 : 0);
+      ctx.strokeStyle = hexCss(C.hair);
+      ctx.lineWidth = isKid ? 9.5 : 11;
+      ctx.lineCap = 'round';
+      [-1, 1].forEach(s => {
+        const ex = 256 + s * eyeSep;
+        ctx.beginPath();
+        ctx.moveTo(ex - 16, eyeY - 54 + browLift);
+        ctx.quadraticCurveTo(ex, eyeY - 62 + browLift, ex + 16, eyeY - 54 + browLift);
+        ctx.stroke();
+      });
+
+      // Eyes
+      if (isKid) {
+        // Simple, adorable round dark-brown/black button eyes (no complex iris gradient or sharp lashes)
+        [-1, 1].forEach(s => {
+          const ex = 256 + s * eyeSep;
+          const rx = expr === 'surprised' ? 28 : 27;
+          const ry = expr === 'surprised' ? 32 : 30;
+          ctx.fillStyle = '#261b14';
+          ctx.beginPath();
+          ctx.ellipse(ex, eyeY, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 1–2 crisp clean white circular highlights
+          ctx.fillStyle = '#fffdf8';
+          ctx.beginPath();
+          ctx.arc(ex - 9, eyeY - 10, expr === 'surprised' ? 8.5 : 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          if (expr !== 'surprised') {
+            ctx.beginPath();
+            ctx.arc(ex + 9, eyeY + 9, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      } else {
+        // Mom & Dad: warm, simple crescent smiling eyes (^ ^)
+        ctx.strokeStyle = '#33241b';
+        ctx.lineWidth = type === 'dad' ? 12.5 : 11;
+        ctx.lineCap = 'round';
+        [-1, 1].forEach(s => {
+          const ex = 256 + s * eyeSep;
+          ctx.beginPath();
+          ctx.moveTo(ex - 26, eyeY + 6);
+          ctx.quadraticCurveTo(ex, eyeY - (expr === 'excited' ? 24 : 18), ex + 26, eyeY + 6);
+          ctx.stroke();
+        });
+      }
+
+      // Signature Animal Crossing villager nose: tiny cute coral-red rounded inverted triangle
+      ctx.fillStyle = '#e06858';
+      ctx.strokeStyle = '#b84b3e';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(246, 278);
+      ctx.quadraticCurveTo(256, 274, 266, 278);
+      ctx.quadraticCurveTo(260, 290, 256, 292);
+      ctx.quadraticCurveTo(252, 290, 246, 278);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Small, sweet mouth (D-smile / gentle grin / cute round 'o' when surprised)
+      const my = 326;
+      if (expr === 'surprised') {
+        ctx.fillStyle = '#e07468';
+        ctx.strokeStyle = '#4d3826';
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.arc(256, my + 2, 13.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (expr === 'run' || expr === 'excited') {
+        // Cheerful little D-shaped open smile
+        const w = 26;
+        const h = 21;
+        ctx.fillStyle = type === 'hasun' ? '#fffdf8' : '#e47a70';
+        ctx.strokeStyle = '#4d3826';
+        ctx.lineWidth = 5.5;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(256 - w, my - 5);
+        ctx.quadraticCurveTo(256, my - 2, 256 + w, my - 5);
+        ctx.quadraticCurveTo(256 + w * 0.72, my + h, 256, my + h);
+        ctx.quadraticCurveTo(256 - w * 0.72, my + h, 256 - w, my - 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Warm gentle villager smile (small soft D-smile)
+        const w = isKid ? 24 : 26;
+        const h = isKid ? 17 : 15;
+        ctx.fillStyle = type === 'hasun' ? '#fffdf8' : '#e47a70';
+        ctx.strokeStyle = '#4d3826';
+        ctx.lineWidth = 5;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(256 - w, my - 4);
+        ctx.quadraticCurveTo(256, my - 1, 256 + w, my - 4);
+        ctx.quadraticCurveTo(256 + w * 0.68, my + h, 256, my + h);
+        ctx.quadraticCurveTo(256 - w * 0.68, my + h, 256 - w, my - 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // 512x512 procedural CanvasTexture for outfits (u=0.5 front, u=0/1 back)
+    function createTorsoTexture(type) {
+      const C = CHARACTER_CONFIG[type].colors;
+      const cv = document.createElement('canvas');
+      cv.width = 512;
+      cv.height = 512;
+      const ctx = cv.getContext('2d');
+
+      function drawFlower(x, y, r) {
+        ctx.fillStyle = hexCss(C.vestTrim);
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72, r * 0.46, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = hexCss(C.flowerCenter);
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (type === 'hasun') {
+        ctx.fillStyle = hexCss(C.vest);
+        ctx.fillRect(0, 0, 512, 512);
+        // Cute scattered cream flowers all around vest (front & back!)
+        const flowers = [
+          [40, 140, 15], [110, 210, 17], [175, 145, 14], [205, 240, 16],
+          [308, 240, 16], [338, 145, 14], [402, 210, 17], [472, 140, 15],
+          [60, 320, 16], [140, 370, 14], [372, 370, 14], [452, 320, 16],
+          [20, 235, 12], [492, 235, 12], [256, 380, 12], [90, 110, 11], [422, 110, 11],
+          [188, 355, 15], [324, 355, 15], [200, 190, 10], [312, 190, 10]
+        ];
+        flowers.forEach(f => drawFlower(f[0], f[1], f[2]));
+
+        // Dark inner crew neck V-peek at front center (x=256)
+        ctx.fillStyle = hexCss(C.innerTop);
+        ctx.beginPath();
+        ctx.moveTo(204, 60);
+        ctx.lineTo(308, 60);
+        ctx.lineTo(256, 178);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cream piping around V-neck, center placket, and bottom hem
+        ctx.strokeStyle = hexCss(C.vestTrim);
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(200, 58);
+        ctx.lineTo(256, 184);
+        ctx.lineTo(312, 58);
+        ctx.stroke();
+
+        ctx.fillStyle = hexCss(C.vestTrim);
+        ctx.fillRect(243, 180, 26, 268);
+        ctx.fillRect(0, 428, 512, 26);
+
+        // 3 round cream buttons with subtle brown outline
+        [235, 310, 385].forEach(by => {
+          ctx.fillStyle = '#fff9ec';
+          ctx.strokeStyle = '#5a4337';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(256, by, 10.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // 2 patch pockets with cream top trim & flower
+        [-1, 1].forEach(s => {
+          const px = 256 + s * 66;
+          ctx.fillStyle = hexCss(C.vest);
+          ctx.strokeStyle = hexCss(C.vestTrim);
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(px - 28, 306, 56, 74, 14) : ctx.rect(px - 28, 306, 56, 74);
+          ctx.fill();
+          ctx.stroke();
+          drawFlower(px, 348, 12);
+        });
+      } else if (type === 'haum') {
+        ctx.fillStyle = hexCss(C.top);
+        ctx.fillRect(0, 0, 512, 512);
+        // Subtle ribbed neck & hem band
+        ctx.fillStyle = hexCss(C.topRib);
+        ctx.fillRect(0, 52, 512, 34);
+        ctx.fillRect(0, 412, 512, 42);
+        ctx.strokeStyle = '#d9c8a8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 412); ctx.lineTo(512, 412);
+        ctx.stroke();
+
+        // Adorable puppy emblem + paw print on her left chest (u≈0.61 -> x≈312)
+        const px = 308, py = 208;
+        // Floppy brown ears
+        ctx.fillStyle = hexCss(C.puppyEar);
+        ctx.strokeStyle = '#5c3e2e';
+        ctx.lineWidth = 4;
+        [-1, 1].forEach(s => {
+          ctx.beginPath();
+          ctx.ellipse(px + s * 24, py + 4, 10, 16, s * -0.35, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        });
+        // Cream face
+        ctx.fillStyle = hexCss(C.puppyFur);
+        ctx.beginPath();
+        ctx.ellipse(px, py, 24, 19, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        // Eyes, rosy dots, nose
+        ctx.fillStyle = hexCss(C.puppyDot);
+        ctx.beginPath(); ctx.arc(px - 8, py - 2, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(px + 8, py - 2, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(px, py + 4, 3.2, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f5a59e';
+        ctx.beginPath(); ctx.arc(px - 14, py + 4, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(px + 14, py + 4, 3.5, 0, Math.PI * 2); ctx.fill();
+        // Tiny paw print
+        ctx.fillStyle = hexCss(C.puppyEar);
+        ctx.beginPath(); ctx.arc(px + 28, py + 28, 5, 0, Math.PI * 2); ctx.fill();
+        [-6, 0, 6].forEach(ox => {
+          ctx.beginPath(); ctx.arc(px + 28 + ox, py + 20 - (ox === 0 ? 2 : 0), 2.3, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (type === 'mom') {
+        ctx.fillStyle = hexCss(C.vest);
+        ctx.fillRect(0, 0, 512, 512);
+        // Subtle vertical cable-knit texture ribs
+        ctx.strokeStyle = hexCss(C.vestRib);
+        ctx.lineWidth = 5;
+        for (let x = 20; x < 512; x += 32) {
+          ctx.beginPath();
+          ctx.moveTo(x, 85); ctx.lineTo(x, 385);
+          ctx.stroke();
+        }
+        // Ribbed vest hem + crisp white shirt hem peeking underneath
+        ctx.fillStyle = hexCss(C.vestRib);
+        ctx.fillRect(0, 382, 512, 30);
+        ctx.fillStyle = hexCss(C.shirt);
+        ctx.fillRect(0, 412, 512, 100);
+        // White V-neck collared shirt opening at front center
+        ctx.beginPath();
+        ctx.moveTo(192, 60);
+        ctx.lineTo(320, 60);
+        ctx.lineTo(256, 206);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#3b3e4d';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(190, 58); ctx.lineTo(256, 212); ctx.lineTo(322, 58);
+        ctx.stroke();
+        // Collar center seam & tiny button
+        ctx.strokeStyle = '#c8c4be';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(256, 118); ctx.lineTo(256, 200); ctx.stroke();
+      } else if (type === 'dad') {
+        // Dark charcoal open zip-up jacket base
+        ctx.fillStyle = hexCss(C.jacket);
+        ctx.fillRect(0, 0, 512, 512);
+        // Warm mocha hoodie center panel (front center)
+        ctx.fillStyle = hexCss(C.hoodie);
+        ctx.fillRect(198, 60, 116, 405);
+        // Kangaroo pocket line
+        ctx.fillStyle = '#926b58';
+        ctx.fillRect(210, 308, 92, 102);
+        ctx.strokeStyle = '#6c4d3e';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(210, 308, 92, 102);
+        // Silver vertical zippers along jacket opening
+        ctx.strokeStyle = hexCss(C.zipper);
+        ctx.lineWidth = 6;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(198, 70); ctx.lineTo(198, 445);
+        ctx.moveTo(314, 70); ctx.lineTo(314, 445);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Two cream drawstrings
+        ctx.strokeStyle = hexCss(C.hoodieString);
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        [-22, 22].forEach(ox => {
+          ctx.beginPath();
+          ctx.moveTo(256 + ox, 108);
+          ctx.quadraticCurveTo(256 + ox * 1.15, 195, 256 + ox * 0.9, 260);
+          ctx.stroke();
+          ctx.fillStyle = hexCss(C.hoodieString);
+          ctx.beginPath();
+          ctx.arc(256 + ox * 0.9, 264, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      const tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function buildCharacter(type) {
+      const cfg = CHARACTER_CONFIG[type];
+      const C = cfg.colors;
+      const root = new THREE.Group();
+      const rollPivot = new THREE.Group();
+      const bodyPivot = new THREE.Group();
+      root.add(rollPivot);
+      rollPivot.add(bodyPivot);
+
+      const skinMat = getMat(C.skin);
+      const hairMat = getMat(C.hair);
+      const hairHiMat = getMat(C.hairHighlight);
+
+      const shoeH = 0.13;
+      const hipY = shoeH + cfg.legLength;
+      const torsoCenterY = hipY + cfg.torsoHeight * 0.48;
+      const neckY = hipY + cfg.torsoHeight * 0.92;
+      const headY = neckY + cfg.headRadius * 0.80;
+
+      // --- LEGS (chunky, rounded SD joints tucked inside hips) ---
+      function buildLeg(side) {
+        const hip = new THREE.Group();
+        hip.position.set(side * 0.125, hipY + 0.03, 0);
+        bodyPivot.add(hip);
+
+        const pantsMat = getMat(C.pants);
+        // Rounded hip overlap sphere so no gap ever shows while running
+        addMesh(hip, new THREE.SphereGeometry(0.115, 12, 10), pantsMat, 0, 0, 0, 0, 0, 0, 1, 1, 1, true, 0.006);
+
+        const isWide = (type === 'hasun');
+        if (isWide) {
+          // Soft wide-leg cropped culotte
+          addMesh(hip, new THREE.CylinderGeometry(0.118, 0.148, cfg.legLength * 0.82, 14), pantsMat,
+            0, -cfg.legLength * 0.40, 0, 0, 0, 0, 1, 1, 1, true, 0.006);
+          addMesh(hip, new THREE.CylinderGeometry(0.064, 0.060, 0.10, 10), skinMat,
+            0, -cfg.legLength + 0.02, 0);
+        } else {
+          const legCap = makeCapsule(0.102, cfg.legLength * 0.94, pantsMat, 12, 0.006);
+          legCap.position.y = -cfg.legLength * 0.44;
+          hip.add(legCap);
+        }
+
+        if (type === 'haum' || type === 'dad') {
+          addMesh(hip, new THREE.TorusGeometry(0.098, 0.028, 8, 16), getMat(C.cuff),
+            0, -cfg.legLength + 0.065, 0, Math.PI / 2, 0, 0, 1, 1, 1, true, 0.004);
+        }
+
+        // Plump, rounded villager shoe
+        const shoeG = new THREE.Group();
+        shoeG.position.set(0, -cfg.legLength - shoeH * 0.34, 0.06);
+        hip.add(shoeG);
+        const shoeMat = getMat(C.shoe);
+        const soleMat = getMat(C.sole);
+        addMesh(shoeG, new THREE.SphereGeometry(0.132, 14, 10), shoeMat, 0, 0.016, 0, 0, 0, 0, 0.96, 0.72, 1.32, true, 0.006);
+        addMesh(shoeG, new THREE.CylinderGeometry(0.118, 0.122, 0.044, 14), soleMat, 0, -0.042, 0, 0, 0, 0, 0.98, 1, 1.30);
+        if (type === 'hasun' || type === 'mom') {
+          addMesh(shoeG, new THREE.SphereGeometry(0.036, 8, 6), getMat(C.shoeAccent), side * 0.094, 0.012, -0.01, 0, 0, 0, 0.55, 0.85, 1.3, false);
+        }
+        if (type === 'haum' || type === 'dad') {
+          addMesh(shoeG, new THREE.SphereGeometry(0.088, 10, 8), getMat(C.shoeToe), 0, 0.002, 0.09, 0, 0, 0, 1.0, 0.62, 0.9, false);
+        }
+        return hip;
+      }
+
+      const leftLeg = buildLeg(-1);
+      const rightLeg = buildLeg(1);
+
+      // --- TORSO (plump SD bean shape with crisp procedural outfit CanvasTexture) ---
+      const torsoG = new THREE.Group();
+      torsoG.position.set(0, torsoCenterY, 0);
+      bodyPivot.add(torsoG);
+
+      // Small soft neck bridging head & torso
+      addMesh(torsoG, new THREE.CylinderGeometry(0.09, 0.105, 0.13, 12), skinMat, 0, cfg.torsoHeight * 0.50, 0);
+
+      const torsoGeo = makeBeanTorsoGeo(cfg.torsoHeight, cfg.torsoRadiusTop, cfg.torsoRadiusBottom);
+      const torsoTex = createTorsoTexture(type);
+      const torsoMat = new THREE.MeshToonMaterial({ map: torsoTex, gradientMap: toonGradientMap });
+      addMesh(torsoG, torsoGeo, torsoMat, 0, 0, 0, 0, 0, 0, 1.06, 1.0, 0.88, true, 0.007);
+
+      // Small 3D collar/hoodie accents to give silhouette depth
+      if (type === 'mom') {
+        const shirtMat = getMat(C.shirt);
+        [-1, 1].forEach(s => {
+          addMesh(torsoG, new THREE.SphereGeometry(0.068, 10, 8), shirtMat, s * 0.095, cfg.torsoHeight * 0.42, 0.135, 0.25, s * 0.3, s * -0.45, 1.25, 0.55, 0.45, false);
+        });
+      } else if (type === 'dad') {
+        // Soft rounded hoodie resting behind neck
+        addMesh(torsoG, new THREE.TorusGeometry(0.19, 0.072, 10, 20), getMat(C.hoodie), 0, cfg.torsoHeight * 0.40, -0.04, Math.PI / 2 + 0.24, 0, 0, 1.06, 0.9, 1, true, 0.006);
+      } else if (type === 'haum') {
+        // Soft neck rib ring
+        addMesh(torsoG, new THREE.TorusGeometry(0.135, 0.030, 8, 20), getMat(C.topRib), 0, cfg.torsoHeight * 0.43, 0.01, Math.PI / 2, 0, 0, 1.04, 0.9, 1, false);
+      }
+
+      // --- ARMS (tucked snugly inside upper torso so they NEVER detach!) ---
+      function buildArm(side) {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(side * (cfg.torsoRadiusTop * 0.92), neckY - 0.11, 0);
+        bodyPivot.add(shoulder);
+
+        const sleeveColor = C.sleeve || C.top || C.shirt || C.jacket;
+        const sleeveMat = getMat(sleeveColor);
+        // Round ball-joint shoulder overlapping torso
+        addMesh(shoulder, new THREE.SphereGeometry(0.102, 12, 10), sleeveMat, side * 0.015, 0, 0, 0, 0, 0, 1, 1, 1, true, 0.006);
+        // Plump chubby villager arm & mitten-like round hand
+        const cap = makeCapsule(0.098, cfg.armLength, sleeveMat, 12, 0.006);
+        cap.position.set(side * 0.045, -cfg.armLength * 0.42, 0);
+        cap.rotation.z = side * 0.14;
+        shoulder.add(cap);
+
+        addMesh(shoulder, new THREE.SphereGeometry(0.095, 12, 10), skinMat, side * 0.068, -cfg.armLength + 0.01, 0.01, 0, 0, 0, 1.02, 0.98, 0.96, true, 0.006);
+        return shoulder;
+      }
+
+      const leftArm = buildArm(-1);
+      const rightArm = buildArm(1);
+
+      // --- HEAD (smooth 512x512 CanvasTexture with switchable expressions!) ---
+      const headG = new THREE.Group();
+      headG.position.set(0, headY, 0);
+      bodyPivot.add(headG);
+
+      const R = cfg.headRadius;
+      const expressions = {};
+      if (type === 'hasun' || type === 'haum') {
+        expressions.happy = createFaceTexture(type, 'happy');
+        expressions.run = createFaceTexture(type, 'run');
+        expressions.surprised = createFaceTexture(type, 'surprised');
+      } else {
+        expressions.happy = createFaceTexture(type, 'happy');
+        expressions.excited = createFaceTexture(type, 'excited');
+      }
+
+      const faceMat = new THREE.MeshToonMaterial({
+        map: expressions.happy,
+        gradientMap: toonGradientMap
+      });
+      const headGeo = makeFrontFaceSphereGeo(R);
+      addMesh(headG, headGeo, faceMat, 0, 0, 0, 0, 0, 0, 1.07, 0.96, 0.98, true, 0.008);
+
+      // Soft rounded ears (no protruding outline clutter)
+      [-1, 1].forEach(s => {
+        addMesh(headG, new THREE.SphereGeometry(R * 0.19, 12, 10), skinMat, s * R * 1.03, -R * 0.05, -R * 0.02, 0, 0, 0, 0.62, 1.0, 0.68, true, 0.006);
+      });
+
+      // --- GLASSES (thin, sleek, curved to hug the rounded face surface) ---
+      if (type === 'haum') {
+        const gMat = getMat(C.glasses);
+        [-1, 1].forEach(s => {
+          const gx = s * R * 0.39;
+          const gy = -R * 0.02;
+          const gz = R * 0.915;
+          // Thin round wire rim hugging cheek curvature
+          addMesh(headG, new THREE.TorusGeometry(R * 0.275, 0.012, 10, 28), gMat, gx, gy, gz, 0, s * 0.36, 0, 1.0, 0.96, 1, false);
+          // Smooth curved temple arm to ear
+          const armCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(s * R * 0.65, gy + 0.01, R * 0.81),
+            new THREE.Vector3(s * R * 0.92, gy + 0.02, R * 0.44),
+            new THREE.Vector3(s * R * 1.01, -R * 0.02, R * 0.04)
+          ]);
+          addMesh(headG, new THREE.TubeGeometry(armCurve, 10, 0.009, 6, false), gMat, 0, 0, 0, 0, 0, 0, 1, 1, 1, false);
+        });
+        // Delicate curved bridge
+        const brCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-R * 0.13, R * 0.02, R * 0.985),
+          new THREE.Vector3(0, R * 0.05, R * 1.005),
+          new THREE.Vector3(R * 0.13, R * 0.02, R * 0.985)
+        ]);
+        addMesh(headG, new THREE.TubeGeometry(brCurve, 8, 0.009, 6, false), gMat, 0, 0, 0, 0, 0, 0, 1, 1, 1, false);
+      } else if (type === 'dad') {
+        const browMat = getMat(C.browFrame);
+        const lowMat = getMat(C.lowerFrame);
+        [-1, 1].forEach(s => {
+          const gx = s * R * 0.39;
+          const gy = -R * 0.01;
+          const gz = R * 0.915;
+          // Thin metallic lower rim
+          addMesh(headG, new THREE.TorusGeometry(R * 0.275, 0.011, 10, 26), lowMat, gx, gy, gz, 0, s * 0.36, 0, 1.08, 0.92, 1, false);
+          // Smooth curved thick browline upper bar (no blocky box!)
+          const browCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(gx - s * R * 0.26, gy + R * 0.19, gz + R * 0.09),
+            new THREE.Vector3(gx, gy + R * 0.24, gz + R * 0.03),
+            new THREE.Vector3(gx + s * R * 0.28, gy + R * 0.17, gz - R * 0.08)
+          ]);
+          addMesh(headG, new THREE.TubeGeometry(browCurve, 10, 0.024, 8, false), browMat, 0, 0, 0, 0, 0, 0, 1, 1, 1, false);
+          // Smooth curved temple arm
+          const armCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(s * R * 0.67, gy + R * 0.14, R * 0.80),
+            new THREE.Vector3(s * R * 0.93, gy + R * 0.10, R * 0.44),
+            new THREE.Vector3(s * R * 1.02, -R * 0.01, R * 0.04)
+          ]);
+          addMesh(headG, new THREE.TubeGeometry(armCurve, 10, 0.013, 6, false), browMat, 0, 0, 0, 0, 0, 0, 1, 1, 1, false);
+        });
+        const brCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-R * 0.13, R * 0.11, R * 0.985),
+          new THREE.Vector3(0, R * 0.13, R * 1.005),
+          new THREE.Vector3(R * 0.13, R * 0.11, R * 0.985)
+        ]);
+        addMesh(headG, new THREE.TubeGeometry(brCurve, 8, 0.011, 6, false), lowMat, 0, 0, 0, 0, 0, 0, 1, 1, 1, false);
+      }
+
+      // --- HAIR (plush sculpted spheres + soft tapered curved locks; ZERO cones/open cylinders!) ---
+      const hairBackPivot = new THREE.Group();
+      hairBackPivot.position.set(0, R * 0.28, -R * 0.18);
+      headG.add(hairBackPivot);
+
+      // Soft puffy rounded crown base cap (slightly shifted back/up so face stays fully open)
+      addMesh(headG, new THREE.SphereGeometry(R * 1.05, 24, 18), hairMat, 0, R * 0.17, -R * 0.13, 0, 0, 0, 1.08, 0.96, 1.03, true, 0.0075);
+      // Extra top volume puff for cozy SD silhouette
+      addMesh(headG, new THREE.SphereGeometry(R * 0.86, 18, 14), hairMat, -R * 0.22, R * 0.36, -R * 0.06, 0, 0, 0.18, 1.0, 0.86, 0.98, true, 0.006);
+      addMesh(headG, new THREE.SphereGeometry(R * 0.86, 18, 14), hairMat, R * 0.22, R * 0.36, -R * 0.06, 0, 0, -0.18, 1.0, 0.86, 0.98, true, 0.006);
+      // Subtle glossy angel-ring highlight arc on crown
+      addMesh(headG, new THREE.TorusGeometry(R * 0.66, 0.022, 6, 20, Math.PI * 0.56), hairHiMat, 0, R * 0.72, R * 0.16, Math.PI * 0.38, 0, Math.PI * 0.22, 1.05, 1, 0.55, false);
+
+      if (type === 'hasun' || type === 'haum' || type === 'mom') {
+        const drop = type === 'hasun' ? 1.52 : (type === 'mom' ? 1.40 : 1.24);
+        // Full, fluffy sculpted back hair (7 overlapping plump curved locks -> adorable from behind!)
+        const backAngles = [-0.95, -0.64, -0.32, 0.0, 0.32, 0.64, 0.95];
+        backAngles.forEach((ang, idx) => {
+          const isOuter = Math.abs(ang) > 0.75;
+          const lenMul = isOuter ? 0.92 : (idx % 2 === 0 ? 1.04 : 0.98);
+          const xTop = Math.sin(ang) * R * 0.82;
+          const zTop = -Math.cos(ang) * R * 0.68;
+          const xMid = Math.sin(ang) * R * 1.06;
+          const zMid = -Math.cos(ang) * R * 0.90;
+          const xBot = Math.sin(ang) * R * 1.18;
+          const zBot = -Math.cos(ang) * R * 0.98;
+          const yBot = -R * drop * lenMul;
+          addHairLock(
+            hairBackPivot,
+            [[xTop, R * 0.18, zTop], [xMid, yBot * 0.48, zMid], [xBot, yBot, zBot]],
+            R * 0.30, R * 0.35, R * 0.21,
+            hairMat, 12, 10, 0.0065
+          );
+        });
+        // Inner soft pillow volume behind neck so zero gaps appear when swaying
+        addMesh(hairBackPivot, new THREE.SphereGeometry(R * 0.78, 16, 12), hairMat, 0, -R * 0.62, -R * 0.34, 0, 0, 0, 1.18, 1.05, 0.62, true, 0.0);
+
+        // Soft curved side framing locks hugging both cheeks
+        [-1, 1].forEach(s => {
+          addHairLock(
+            headG,
+            [
+              [s * R * 0.78, R * 0.62, R * 0.28],
+              [s * R * 1.04, R * 0.05, R * 0.32],
+              [s * R * 0.94, -R * (drop * 0.56), R * 0.38]
+            ],
+            R * 0.22, R * 0.24, R * 0.13,
+            hairMat, 12, 10, 0.0065
+          );
+        });
+
+        if (type === 'hasun') {
+          // Soft curved wispy see-through bangs hugging the forehead (4 gentle tapered strands)
+          const wisps = [
+            [-0.48, -0.58, 0.32, 0.11],
+            [-0.18, -0.24, 0.28, 0.12],
+            [0.14, 0.22, 0.30, 0.115],
+            [0.46, 0.56, 0.34, 0.11]
+          ];
+          wisps.forEach(([x0, x1, yEnd, thick]) => {
+            addHairLock(
+              headG,
+              [
+                [R * x0 * 0.75, R * 0.86, R * 0.42],
+                [R * ((x0 + x1) * 0.5), R * 0.62, R * 0.82],
+                [R * x1, R * yEnd, R * 0.89]
+              ],
+              R * thick * 1.35, R * thick, R * thick * 0.52,
+              hairMat, 10, 8, 0.0045
+            );
+          });
+        } else if (type === 'haum') {
+          // Fluffy side-parted swept bangs forming cute forehead triangle
+          addHairLock(
+            headG,
+            [
+              [-R * 0.12, R * 0.90, R * 0.38],
+              [-R * 0.44, R * 0.66, R * 0.79],
+              [-R * 0.74, R * 0.34, R * 0.74]
+            ],
+            R * 0.20, R * 0.21, R * 0.11,
+            hairMat, 12, 10, 0.006
+          );
+          addHairLock(
+            headG,
+            [
+              [R * 0.10, R * 0.90, R * 0.38],
+              [R * 0.46, R * 0.66, R * 0.79],
+              [R * 0.76, R * 0.36, R * 0.72]
+            ],
+            R * 0.19, R * 0.20, R * 0.11,
+            hairMat, 12, 10, 0.006
+          );
+          // 2 adorable pastel snap hairpins nestled cleanly on her left side (+x)
+          const pin1 = makeCapsule(0.022, 0.17, getMat(C.pinYellow), 8);
+          pin1.position.set(R * 0.58, R * 0.66, R * 0.79);
+          pin1.rotation.set(0.32, 0.52, -0.62);
+          headG.add(pin1);
+          addMesh(headG, new THREE.SphereGeometry(0.028, 8, 8), getMat(C.pinPink), R * 0.64, R * 0.72, R * 0.75, 0, 0, 0, 1, 1, 1, false);
+
+          const pin2 = makeCapsule(0.021, 0.16, getMat(C.pinBlue), 8);
+          pin2.position.set(R * 0.68, R * 0.52, R * 0.76);
+          pin2.rotation.set(0.28, 0.60, -0.92);
+          headG.add(pin2);
+          addMesh(headG, new THREE.SphereGeometry(0.036, 8, 8), getMat(C.pinHeart), R * 0.56, R * 0.46, R * 0.85, 0, 0, 0, 1.1, 0.95, 0.7, false);
+        } else if (type === 'mom') {
+          // Voluminous center-parted soft swept arches (open forehead, no bangs!)
+          [-1, 1].forEach(s => {
+            addHairLock(
+              headG,
+              [
+                [s * R * 0.08, R * 0.92, R * 0.30],
+                [s * R * 0.58, R * 0.76, R * 0.56],
+                [s * R * 0.92, R * 0.28, R * 0.52]
+              ],
+              R * 0.22, R * 0.24, R * 0.14,
+              hairMat, 12, 10, 0.006
+            );
+          });
+        }
+      } else if (type === 'dad') {
+        // Fluffy sculpted short tousled hair (overlapping plump spheres & soft rounded locks — zero spikes!)
+        const puffs = [
+          [0, 0.32, -0.42, 0.78, 1.18, 0.92, 0.88],
+          [-0.58, 0.22, -0.22, 0.58, 0.95, 0.92, 1.0],
+          [0.58, 0.22, -0.22, 0.58, 0.95, 0.92, 1.0],
+          [0, -0.18, -0.54, 0.66, 1.24, 0.82, 0.76]
+        ];
+        puffs.forEach(p => {
+          addMesh(headG, new THREE.SphereGeometry(R * p[3], 16, 12), hairMat,
+            R * p[0], R * p[1], R * p[2], 0, 0, 0, p[4], p[5], p[6], true, 0.0065);
+        });
+        // Soft curved short bang locks along forehead
+        const dadBangs = [
+          [-0.64, -0.70, 0.36, 0.14],
+          [-0.30, -0.22, 0.34, 0.16],
+          [0.04, 0.16, 0.35, 0.16],
+          [0.36, 0.50, 0.36, 0.15],
+          [0.64, 0.74, 0.38, 0.13]
+        ];
+        dadBangs.forEach(([x0, x1, yEnd, thick]) => {
+          addHairLock(
+            headG,
+            [
+              [R * x0 * 0.82, R * 0.82, R * 0.38],
+              [R * ((x0 + x1) * 0.5), R * 0.60, R * 0.78],
+              [R * x1, R * yEnd, R * 0.84]
+            ],
+            R * thick * 1.25, R * thick, R * thick * 0.62,
+            hairMat, 10, 8, 0.005
+          );
+        });
+        // Cute soft rounded cowlick puff at crown
+        addHairLock(
+          headG,
+          [[R * 0.06, R * 0.92, -R * 0.02], [R * 0.22, R * 1.12, -R * 0.04], [R * 0.38, R * 1.08, -R * 0.02]],
+          R * 0.11, R * 0.09, R * 0.045,
+          hairMat, 8, 8, 0.004
+        );
+      }
+
+      // Power-up aura ring (only used on playable characters)
+      const auraMat = new THREE.MeshBasicMaterial({
+        color: 0xffe066, transparent: true, opacity: 0.0, side: THREE.DoubleSide
+      });
+      const auraRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.045, 8, 28), auraMat);
+      auraRing.rotation.x = Math.PI / 2;
+      auraRing.position.y = 0.72;
+      root.add(auraRing);
+
+      root.scale.setScalar(cfg.scale);
+
+      let currentExpr = 'happy';
+      function setExpression(name) {
+        if (currentExpr === name || !expressions[name]) return;
+        currentExpr = name;
+        faceMat.map = expressions[name];
+        faceMat.needsUpdate = true;
+      }
+
+      return {
+        root,
+        rollPivot,
+        bodyPivot,
+        headG,
+        torsoG,
+        leftArm,
+        rightArm,
+        leftLeg,
+        rightLeg,
+        hairBackPivot,
+        auraRing,
+        auraMat,
+        setExpression,
+        cfg,
+        baseHeadY: headY,
+        baseTorsoY: torsoCenterY
+      };
+    }
+
+    /* =========================================================================
+       5. SCENE, CAMERA, RENDERER, LIGHTS, SKY DOME
+       ========================================================================= */
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(SKY_STAGES[0].fog.getHex(), 42, 150);
+
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 260);
+    camera.position.set(0, 2.2, 5.2);
+
+    // Lights
+    const hemiLight = new THREE.HemisphereLight(SKY_STAGES[0].hemiSky, SKY_STAGES[0].hemiGround, SKY_STAGES[0].hemiInt);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(SKY_STAGES[0].dir, SKY_STAGES[0].dirInt);
+    dirLight.position.set(14, 24, 16);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 85;
+    dirLight.shadow.camera.left = -18;
+    dirLight.shadow.camera.right = 18;
+    dirLight.shadow.camera.top = 26;
+    dirLight.shadow.camera.bottom = -20;
+    dirLight.shadow.bias = -0.0008;
+    scene.add(dirLight);
+
+    // Vertex-colored gradient sky dome
+    const skyGeo = new THREE.SphereGeometry(190, 24, 16);
+    const skyPos = skyGeo.attributes.position;
+    const skyColors = new Float32Array(skyPos.count * 3);
+    skyGeo.setAttribute('color', new THREE.BufferAttribute(skyColors, 3));
+    const skyMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
+    const skyDome = new THREE.Mesh(skyGeo, skyMat);
+    scene.add(skyDome);
+
+    // Night twinkling stars
+    const starCount = 180;
+    const starGeo = new THREE.BufferGeometry();
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(0.18 + Math.random() * 0.82);
+      const r = 165;
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.cos(phi);
+      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xfffbe0, size: 1.8, transparent: true, opacity: 0, fog: false, depthWrite: false });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    const tmpTop = new THREE.Color();
+    const tmpBot = new THREE.Color();
+    function updateSky(distMeters) {
+      const total = (distMeters / STAGE_DIST_METERS) % SKY_STAGES.length;
+      const idx = Math.floor(total);
+      const next = (idx + 1) % SKY_STAGES.length;
+      const t = total - idx;
+      const smooth = t * t * (3 - 2 * t);
+      const s0 = SKY_STAGES[idx];
+      const s1 = SKY_STAGES[next];
+
+      tmpTop.copy(s0.top).lerp(s1.top, smooth);
+      tmpBot.copy(s0.bottom).lerp(s1.bottom, smooth);
+
+      const colAttr = skyGeo.attributes.color;
+      for (let i = 0; i < skyPos.count; i++) {
+        const ny = Math.max(0, Math.min(1, (skyPos.getY(i) + 25) / 185));
+        const mix = Math.pow(ny, 0.72);
+        colAttr.setXYZ(
+          i,
+          tmpBot.r + (tmpTop.r - tmpBot.r) * mix,
+          tmpBot.g + (tmpTop.g - tmpBot.g) * mix,
+          tmpBot.b + (tmpTop.b - tmpBot.b) * mix
+        );
+      }
+      colAttr.needsUpdate = true;
+
+      scene.fog.color.copy(s0.fog).lerp(s1.fog, smooth);
+      hemiLight.color.copy(s0.hemiSky).lerp(s1.hemiSky, smooth);
+      hemiLight.groundColor.copy(s0.hemiGround).lerp(s1.hemiGround, smooth);
+      hemiLight.intensity = s0.hemiInt + (s1.hemiInt - s0.hemiInt) * smooth;
+      dirLight.color.copy(s0.dir).lerp(s1.dir, smooth);
+      dirLight.intensity = s0.dirInt + (s1.dirInt - s0.dirInt) * smooth;
+      starMat.opacity = s0.starAlpha + (s1.starAlpha - s0.starAlpha) * smooth;
+
+      return s0.icon;
+    }
+
+    /* =========================================================================
+       6. ENDLESS TRACK, SCENERY & CLOUD ISLANDS WITH MOM & DAD
+       ========================================================================= */
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    function makeCloudCluster(scale = 1, tint = 0xffffff) {
+      const g = new THREE.Group();
+      const m = getMat(tint, { shininess: 6 });
+      const parts = [
+        [0, 0, 0, 1.0], [-0.95, -0.12, 0.1, 0.72], [0.95, -0.10, -0.05, 0.76],
+        [-0.42, 0.34, -0.15, 0.68], [0.46, 0.28, 0.18, 0.64]
+      ];
+      parts.forEach(p => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(p[3], 12, 10), m);
+        s.position.set(p[0], p[1], p[2]);
+        s.receiveShadow = true;
+        g.add(s);
+      });
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    function makePastelTree() {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.27, 1.55, 8), getMat(0x8f623c));
+      trunk.position.y = 0.78;
+      trunk.castShadow = true;
+      g.add(trunk);
+      // Warm green/olive-lime village broadleaf foliage, occasional cherry-blossom pink (~18%)
+      const isSakura = Math.random() < 0.18;
+      const greens = [0x5ea856, 0x6fb862, 0x7ec266, 0x52994c];
+      const pinks = [0xf2a6b8, 0xf6b8c6];
+      const palette = isSakura ? pinks : greens;
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      const m = getMat(c);
+      addMesh(g, new THREE.SphereGeometry(0.96, 12, 10), m, 0, 2.02, 0, 0, 0, 0, 1, 1, 1, true, 0.012);
+      addMesh(g, new THREE.SphereGeometry(0.68, 10, 8), m, -0.62, 1.66, 0.24, 0, 0, 0, 1, 1, 1, true, 0.010);
+      addMesh(g, new THREE.SphereGeometry(0.64, 10, 8), m, 0.62, 1.72, -0.20, 0, 0, 0, 1, 1, 1, true, 0.010);
+      return g;
+    }
+
+    function makeBalloon() {
+      const g = new THREE.Group();
+      const colors = [0xe6645a, 0xf5c342, 0x4ba3d6, 0x60b86e];
+      const c = colors[Math.floor(Math.random() * colors.length)];
+      addMesh(g, new THREE.SphereGeometry(0.56, 12, 10), getMat(c), 0, 0, 0, 0, 0, 0, 0.92, 1.15, 0.92, false, 0.012);
+      // Small knot + string
+      addMesh(g, new THREE.SphereGeometry(0.08, 6, 6), getMat(c), 0, -0.66, 0, 0, 0, 0, 1, 0.8, 1, false);
+      addMesh(g, new THREE.CylinderGeometry(0.018, 0.018, 1.35, 5), getMat(0xfff6e0), 0, -1.32, 0, 0, 0, 0, 1, 1, 1, false);
+      // Animal Crossing floating present hanging at bottom of string!
+      const giftG = new THREE.Group();
+      giftG.position.set(0, -2.18, 0);
+      giftG.rotation.y = Math.random() * Math.PI;
+      const isCreamBox = Math.random() < 0.6;
+      const boxCol = isCreamBox ? 0xfff3d6 : 0xe05d52;
+      const ribCol = isCreamBox ? 0xd94f45 : 0xfff3d6;
+      addMesh(giftG, new THREE.BoxGeometry(0.50, 0.44, 0.50), getMat(boxCol), 0, 0, 0, 0, 0, 0, 1, 1, 1, false, 0.010);
+      addMesh(giftG, new THREE.BoxGeometry(0.11, 0.46, 0.52), getMat(ribCol), 0, 0, 0, 0, 0, 0, 1, 1, 1, false);
+      addMesh(giftG, new THREE.BoxGeometry(0.52, 0.46, 0.11), getMat(ribCol), 0, 0, 0, 0, 0, 0, 1, 1, 1, false);
+      [-1, 1].forEach(s => {
+        addMesh(giftG, new THREE.SphereGeometry(0.10, 6, 6), getMat(ribCol), s * 0.10, 0.25, 0, 0, 0, s * -0.4, 1.15, 0.65, 0.8, false);
+      });
+      g.add(giftG);
+      return g;
+    }
+
+    // Track segments — Animal Crossing warm dirt/sand path + grassy borders + wooden fence
+    const trackSegments = [];
+    const trackW = LANE_WIDTH * 3 + 1.25;
+    const deckGeo = new THREE.BoxGeometry(trackW, 0.72, TRACK_SEG_LEN);
+
+    function createTrackTexture(variant) {
+      const cv = document.createElement('canvas');
+      cv.width = 512;
+      cv.height = 512;
+      const ctx = cv.getContext('2d');
+
+      // Warm beige/sand dirt base
+      ctx.fillStyle = variant === 0 ? '#d8bc8e' : '#d2b585';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Soft organic subtle sand patches
+      const patches = [
+        [150, 90, 90, 44, '#cfae7c'], [360, 180, 82, 38, '#dfc69c'],
+        [250, 310, 110, 48, '#cca975'], [170, 430, 78, 36, '#e0c79e'],
+        [350, 420, 88, 40, '#cfae7c'], [260, 120, 72, 32, '#e1c9a2']
+      ];
+      patches.forEach(([x, y, rx, ry, col]) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.ellipse(x, y + (variant ? 18 : 0), rx, ry, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Tiny stepping pebbles & warm earth speckles
+      for (let i = 0; i < 42; i++) {
+        const px = 62 + ((i * 73 + variant * 41) % 388);
+        const py = (i * 97 + variant * 67) % 512;
+        const pr = 3.5 + (i % 5) * 1.8;
+        ctx.fillStyle = i % 3 === 0 ? '#b79262' : (i % 3 === 1 ? '#e8d5b0' : '#a98254');
+        ctx.beginPath();
+        ctx.ellipse(px, py, pr * 1.25, pr * 0.85, (i % 6) * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Cute occasional wooden stepping planks along side edges of the path
+      [96, 360].forEach((py, idx) => {
+        const px = (idx + variant) % 2 === 0 ? 105 : 370;
+        ctx.fillStyle = '#b48352';
+        ctx.strokeStyle = '#75502f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(px - 22, py - 8, 44, 16, 6) : ctx.rect(px - 22, py - 8, 44, 16);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Lush scalloped grass borders on left & right edges
+      const drawGrassEdge = (isLeft) => {
+        const baseW = 54;
+        ctx.fillStyle = '#72b865';
+        ctx.fillRect(isLeft ? 0 : 512 - baseW, 0, baseW, 512);
+        ctx.fillStyle = '#86c977';
+        for (let y = 0; y < 512; y += 36) {
+          ctx.beginPath();
+          ctx.arc(isLeft ? baseW : 512 - baseW, y + 18, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Subtle darker soil seam along grass edge
+        ctx.strokeStyle = '#5a944f';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(isLeft ? baseW - 6 : 512 - baseW + 6, 0);
+        ctx.lineTo(isLeft ? baseW - 6 : 512 - baseW + 6, 512);
+        ctx.stroke();
+        // Tiny grass tufts & daisy dots
+        for (let y = 20; y < 512; y += 68) {
+          const gx = isLeft ? 24 : 512 - 24;
+          ctx.fillStyle = '#5a944f';
+          ctx.beginPath();
+          ctx.arc(gx, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          if ((y + variant * 30) % 136 < 68) {
+            ctx.fillStyle = '#fff5cc';
+            ctx.beginPath();
+            ctx.arc(gx + (isLeft ? -8 : 8), y + 26, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      };
+      drawGrassEdge(true);
+      drawGrassEdge(false);
+
+      const tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const deckSideMat = getMat(0x8e6742);
+    const deckTopMatA = new THREE.MeshToonMaterial({ map: createTrackTexture(0), gradientMap: toonGradientMap });
+    const deckTopMatB = new THREE.MeshToonMaterial({ map: createTrackTexture(1), gradientMap: toonGradientMap });
+    const deckMatsA = [deckSideMat, deckSideMat, deckTopMatA, deckSideMat, deckSideMat, deckSideMat];
+    const deckMatsB = [deckSideMat, deckSideMat, deckTopMatB, deckSideMat, deckSideMat, deckSideMat];
+
+    const turfRailGeo = new THREE.BoxGeometry(0.54, 0.92, TRACK_SEG_LEN);
+    const turfRailMat = getMat(0x63a858);
+    const fenceRailGeo = new THREE.BoxGeometry(0.14, 0.14, TRACK_SEG_LEN);
+    const fencePostGeo = new THREE.CylinderGeometry(0.12, 0.14, 0.72, 8);
+    const fenceWoodMat = getMat(0xa87648);
+    const stripeGeo = new THREE.BoxGeometry(0.18, 0.032, 2.35);
+    const stripeBorderGeo = new THREE.BoxGeometry(0.28, 0.022, 2.48);
+    const stripeMat = getMat(0xf8ecd0);
+    const stripeBorderMat = getMat(0x7c5a3c);
+
+    // Shared tiny 3D curb flower geometries & materials (daisy & tulip)
+    const flowerStemGeo = new THREE.CylinderGeometry(0.02, 0.024, 0.18, 5);
+    const flowerStemMat = getMat(0x4a8c44);
+    const flowerDaisyGeo = new THREE.CylinderGeometry(0.095, 0.07, 0.045, 7);
+    const flowerCenterGeo = new THREE.SphereGeometry(0.042, 6, 5);
+    const flowerTulipGeo = new THREE.SphereGeometry(0.08, 7, 6);
+    flowerTulipGeo.scale(0.85, 1.25, 0.85);
+    const flowerWhiteMat = getMat(0xfffaf0);
+    const flowerYellowMat = getMat(0xf2be35);
+    const flowerTulipMats = [getMat(0xe66a5e), getMat(0xf5c84c), getMat(0xf29eb2)];
+
+    for (let i = 0; i < TRACK_SEG_COUNT; i++) {
+      const seg = new THREE.Group();
+      const deck = new THREE.Mesh(deckGeo, i % 2 === 0 ? deckMatsA : deckMatsB);
+      deck.position.y = -0.36;
+      deck.receiveShadow = true;
+      seg.add(deck);
+
+      // Warm grass curb + cute wooden garden fence along both sides
+      [-1, 1].forEach(s => {
+        const edgeX = s * (trackW * 0.5 + 0.14);
+        const rail = new THREE.Mesh(turfRailGeo, turfRailMat);
+        rail.position.set(edgeX, -0.26, 0);
+        rail.receiveShadow = true;
+        seg.add(rail);
+
+        const woodBar = new THREE.Mesh(fenceRailGeo, fenceWoodMat);
+        woodBar.position.set(edgeX, 0.52, 0);
+        woodBar.receiveShadow = true;
+        seg.add(woodBar);
+
+        for (let z = -TRACK_SEG_LEN * 0.5 + 2.5; z < TRACK_SEG_LEN * 0.5; z += 5) {
+          const post = new THREE.Mesh(fencePostGeo, fenceWoodMat);
+          post.position.set(edgeX, 0.46, z);
+          post.castShadow = true;
+          post.receiveShadow = true;
+          seg.add(post);
+
+          // Tiny 3D daisies & tulips dotted lightly along the grass curb between posts
+          if (((i * 7 + Math.round(z) + (s > 0 ? 3 : 0)) & 1) === 0) {
+            const fx = edgeX - s * 0.14;
+            const fz = z + 2.1;
+            const stem = new THREE.Mesh(flowerStemGeo, flowerStemMat);
+            stem.position.set(fx, 0.25, fz);
+            seg.add(stem);
+            if (((i + Math.round(z)) % 3) === 0) {
+              // Tiny tulip cup (coral / honey / pink)
+              const tCol = flowerTulipMats[Math.abs(i + Math.round(z)) % flowerTulipMats.length];
+              const cup = new THREE.Mesh(flowerTulipGeo, tCol);
+              cup.position.set(fx, 0.36, fz);
+              seg.add(cup);
+            } else {
+              // Tiny white daisy
+              const head = new THREE.Mesh(flowerDaisyGeo, flowerWhiteMat);
+              head.position.set(fx, 0.35, fz);
+              seg.add(head);
+              const dot = new THREE.Mesh(flowerCenterGeo, flowerYellowMat);
+              dot.position.set(fx, 0.39, fz);
+              seg.add(dot);
+            }
+          }
+        }
+      });
+
+      // High-contrast warm cream/brown dashed lane dividers
+      for (let z = -TRACK_SEG_LEN * 0.5 + 2.5; z < TRACK_SEG_LEN * 0.5; z += 5) {
+        [-LANE_WIDTH * 0.5, LANE_WIDTH * 0.5].forEach(lx => {
+          const sb = new THREE.Mesh(stripeBorderGeo, stripeBorderMat);
+          sb.position.set(lx, 0.004, z);
+          sb.receiveShadow = true;
+          seg.add(sb);
+          const st = new THREE.Mesh(stripeGeo, stripeMat);
+          st.position.set(lx, 0.008, z);
+          st.receiveShadow = true;
+          seg.add(st);
+        });
+      }
+
+      // Soft warm cream cloud trims along track underside
+      for (let z = -7; z <= 7; z += 7) {
+        const cL = makeCloudCluster(0.76, 0xf7f1e3);
+        cL.position.set(-trackW * 0.5 - 1.05, -0.68, z);
+        seg.add(cL);
+        const cR = makeCloudCluster(0.76, 0xf7f1e3);
+        cR.position.set(trackW * 0.5 + 1.05, -0.68, z + 2.2);
+        seg.add(cR);
+      }
+
+      seg.position.z = 18 - i * TRACK_SEG_LEN;
+      worldGroup.add(seg);
+      trackSegments.push(seg);
+    }
+
+    // Floating background scenery (clouds, trees on mini-clouds, balloons)
+    const sceneryItems = [];
+    for (let i = 0; i < 28; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const g = new THREE.Group();
+      const kind = i % 4;
+      if (kind === 0 || kind === 1) {
+        g.add(makeCloudCluster(1.5 + Math.random() * 1.4, 0xf7f1e3));
+        g.position.set(side * (9 + Math.random() * 24), -2 + Math.random() * 12, 16 - Math.random() * 170);
+      } else if (kind === 2) {
+        const isl = makeCloudCluster(1.25, 0xfffdf8);
+        isl.position.y = -0.7;
+        g.add(isl);
+        const tree = makePastelTree();
+        tree.scale.setScalar(0.85 + Math.random() * 0.45);
+        g.add(tree);
+        g.position.set(side * (10.5 + Math.random() * 10), -0.4 + Math.random() * 3.5, 16 - Math.random() * 170);
+      } else {
+        const b = makeBalloon();
+        g.add(b);
+        g.position.set(side * (6.2 + Math.random() * 8), 4.0 + Math.random() * 5.5, 16 - Math.random() * 170);
+        g.userData.bobOffset = Math.random() * Math.PI * 2;
+        g.userData.isBalloon = true;
+        g.userData.baseY = g.position.y;
+      }
+      worldGroup.add(g);
+      sceneryItems.push(g);
+    }
+
+    // Mom & Dad cheering NPCs on floating cloud islands
+    function buildCheerIsland(npcType, side) {
+      const island = new THREE.Group();
+      const cloudBase = makeCloudCluster(1.55, 0xfffdf9);
+      cloudBase.position.y = -0.68;
+      island.add(cloudBase);
+      // Little pastel grass/mint cushion top
+      addMesh(island, new THREE.CylinderGeometry(1.55, 1.35, 0.22, 16), getMat(0x75bc69), 0, -0.08, 0);
+      const npc = buildCharacter(npcType);
+      npc.root.position.y = 0.03;
+      npc.root.rotation.y = side < 0 ? Math.PI * 0.42 : -Math.PI * 0.42;
+      island.add(npc.root);
+
+      const bubbleEl = document.createElement('div');
+      bubbleEl.className = `speech-bubble ${npcType}`;
+      bubbleEl.innerHTML = `<span class="who">${npc.cfg.name}</span><span class="txt">파이팅!</span>`;
+      document.getElementById('bubble-layer').appendChild(bubbleEl);
+
+      worldGroup.add(island);
+      return {
+        island,
+        npc,
+        side,
+        type: npcType,
+        bubbleEl,
+        bubbleTimer: 0,
+        exciteTimer: 0,
+        phase: Math.random() * Math.PI * 2
+      };
+    }
+
+    const cheerIslands = [
+      buildCheerIsland('mom', -1),
+      buildCheerIsland('dad', 1)
+    ];
+
+    function placeCheerIslandsForTitle() {
+      cheerIslands[0].island.position.set(-2.55, 0.35, -2.4);
+      cheerIslands[0].npc.root.rotation.y = 0.52;
+      cheerIslands[1].island.position.set(2.55, 0.35, -2.4);
+      cheerIslands[1].npc.root.rotation.y = -0.52;
+    }
+
+    function placeCheerIslandsForRun() {
+      cheerIslands[0].side = -1;
+      cheerIslands[0].island.position.set(-6.9, 0.3, -24);
+      cheerIslands[0].npc.root.rotation.y = Math.PI * 0.42;
+      cheerIslands[1].side = 1;
+      cheerIslands[1].island.position.set(6.9, 0.3, -48);
+      cheerIslands[1].npc.root.rotation.y = -Math.PI * 0.42;
+    }
+
+    function triggerCheer(category, forceBoth = false) {
+      const lines = CHEER_LINES[category] || CHEER_LINES.combo;
+      const targets = forceBoth ? cheerIslands : [cheerIslands[Math.floor(Math.random() * cheerIslands.length)]];
+      targets.forEach((ci, idx) => {
+        const text = lines[(Math.floor(Math.random() * lines.length) + idx) % lines.length];
+        ci.bubbleEl.querySelector('.txt').textContent = text;
+        ci.bubbleTimer = forceBoth ? 2.4 : 1.75;
+        ci.exciteTimer = 2.0;
+        // Pull island closer ahead if it's far away during gameplay so user sees them cheer!
+        if (state.mode === 'playing' && (ci.island.position.z > 2 || ci.island.position.z < -42)) {
+          ci.island.position.z = -18 - idx * 8;
+        }
+      });
+      if (state.mode === 'playing') {
+        sound.playCheerVoice(targets[0].type === 'mom');
+      }
+    }
+
+    /* =========================================================================
+       7. 3D BEST RECORD FLAG
+       ========================================================================= */
+    const recordFlag = new THREE.Group();
+    const poleMat = getMat(0xffd25a, { shininess: 80 });
+    const flagMat = getMat(0xff6b9d, { emissive: 0xff4d88, emissiveIntensity: 0.25 });
+    // Two side poles + overhead pastel ribbon banner
+    [-1, 1].forEach(s => {
+      addMesh(recordFlag, new THREE.CylinderGeometry(0.11, 0.13, 4.6, 10), poleMat, s * (trackW * 0.5 + 0.05), 2.3, 0);
+      addMesh(recordFlag, new THREE.SphereGeometry(0.26, 10, 10), getMat(0xffe066, { emissive: 0xffb703, emissiveIntensity: 0.35 }), s * (trackW * 0.5 + 0.05), 4.7, 0);
+      // Pennant flag
+      const pen = addMesh(recordFlag, new THREE.ConeGeometry(0.55, 1.35, 4), flagMat, s * (trackW * 0.5 - 0.55), 3.9, 0, 0, 0, s * Math.PI * 0.5, 1, 1, 0.18);
+    });
+    // Overhead BEST ribbon bar
+    addMesh(recordFlag, new THREE.BoxGeometry(trackW + 0.2, 0.55, 0.12), getMat(0xffe066, { emissive: 0xffb703, emissiveIntensity: 0.25 }), 0, 4.25, 0);
+    // Floating ground glow strip
+    const finishLine = new THREE.Mesh(
+      new THREE.PlaneGeometry(trackW, 0.65),
+      new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.78 })
+    );
+    finishLine.rotation.x = -Math.PI / 2;
+    finishLine.position.y = 0.025;
+    recordFlag.add(finishLine);
+    recordFlag.visible = false;
+    worldGroup.add(recordFlag);
+
+    // Floating HTML label for record flag (Animal Crossing dialogue badge)
+    const flagLabelEl = document.createElement('div');
+    flagLabelEl.className = 'speech-bubble flag-bubble';
+    flagLabelEl.innerHTML = '<span class="who">🏆 목표</span><span class="txt">최고 기록!</span>';
+    document.getElementById('bubble-layer').appendChild(flagLabelEl);
+
+    /* =========================================================================
+       8. PLAYER MODELS (PRE-BUILT FOR INSTANT SWITCH) & GROUND SHADOW
+       ========================================================================= */
+    const playerContainer = new THREE.Group();
+    scene.add(playerContainer);
+
+    const playerModels = {
+      hasun: buildCharacter('hasun'),
+      haum: buildCharacter('haum')
+    };
+    playerContainer.add(playerModels.hasun.root);
+    playerContainer.add(playerModels.haum.root);
+    playerModels.haum.root.visible = false;
+
+    // Soft dynamic ground shadow disc beneath player
+    const shadowDiscMat = new THREE.MeshBasicMaterial({
+      color: 0x2b3954, transparent: true, opacity: 0.28, depthWrite: false
+    });
+    const shadowDisc = new THREE.Mesh(new THREE.CircleGeometry(0.62, 20), shadowDiscMat);
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.y = 0.02;
+    scene.add(shadowDisc);
+
+    // Cozy Animal Crossing tree-stump & grass pedestal for Title preview
+    const previewPedestal = new THREE.Group();
+    addMesh(previewPedestal, new THREE.CylinderGeometry(1.18, 1.32, 0.24, 24), getMat(0x73ba67), 0, 0.12, 0, 0, 0, 0, 1, 1, 1, true, 0.02);
+    addMesh(previewPedestal, new THREE.TorusGeometry(1.18, 0.08, 10, 28), getMat(0x9e7147), 0, 0.20, 0, Math.PI / 2, 0, 0, 1, 1, 1, true, 0.014);
+    scene.add(previewPedestal);
+
+    /* =========================================================================
+       9. OBSTACLES, SNACKS, POWER-UPS & PARTICLES
+       ========================================================================= */
+    const obstacles = [];
+    const snacks = [];
+    const powerups = [];
+    const particles = [];
+
+    // Shared obstacle geometries & materials (Animal Crossing wood/camping/autumn palette)
+    const hurdlePostGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.96, 10);
+    const hurdleBarGeo = new THREE.BoxGeometry(2.05, 0.32, 0.26);
+    const hurdleStripeGeo = new THREE.BoxGeometry(0.32, 0.34, 0.29);
+    const hurdlePostMat = getMat(0x9e6d42);  // warm wood
+    const hurdleBarMat = getMat(0xdf5d52);   // coral red
+    const hurdleStripeMat = getMat(0xf5c342); // honey yellow
+
+    const archPostGeo = new THREE.CylinderGeometry(0.13, 0.15, 2.55, 10);
+    const archSignGeo = new THREE.BoxGeometry(2.28, 1.18, 0.30);
+    const archPostMat = getMat(0x9e6d42);    // warm wood posts
+    const archSignTex = (() => {
+      const cv = document.createElement('canvas');
+      cv.width = 512;
+      cv.height = 256;
+      const ctx = cv.getContext('2d');
+      // Cozy village shop awning: vertical mint & warm cream stripes
+      const stripeW = 48;
+      for (let x = 0; x < 512; x += stripeW) {
+        const isMint = Math.floor(x / stripeW) % 2 === 0;
+        ctx.fillStyle = isMint ? '#55b58c' : '#fff6df';
+        ctx.fillRect(x, 0, stripeW, 256);
+      }
+      // Subtle lower awning scallop trim shadow
+      ctx.fillStyle = 'rgba(77, 56, 38, 0.14)';
+      ctx.fillRect(0, 206, 512, 50);
+      for (let x = 24; x < 512; x += 48) {
+        const isMint = Math.floor((x - 24) / 48) % 2 === 0;
+        ctx.fillStyle = isMint ? '#429974' : '#f0e2c0';
+        ctx.beginPath();
+        ctx.arc(x, 212, 24, 0, Math.PI);
+        ctx.fill();
+      }
+      // Warm wooden frame border around awning sign
+      ctx.strokeStyle = '#7c5332';
+      ctx.lineWidth = 24;
+      ctx.strokeRect(12, 12, 488, 232);
+      ctx.strokeStyle = '#a87648';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(12, 12, 488, 232);
+      // Corner brass/cream rivets
+      ctx.fillStyle = '#f7cf54';
+      [[28, 28], [484, 28], [28, 228], [484, 228]].forEach(([rx, ry]) => {
+        ctx.beginPath(); ctx.arc(rx, ry, 5.5, 0, Math.PI * 2); ctx.fill();
+      });
+      // Soft dark-brown backing pill so the yellow arrow pops cleanly
+      ctx.fillStyle = 'rgba(77, 56, 38, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(256, 128, 170, 84, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Huge honey-yellow downward triangle ▼ with crisp dark-brown outline
+      ctx.fillStyle = '#f7cf54';
+      ctx.strokeStyle = '#4d3826';
+      ctx.lineWidth = 11;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(182, 88);
+      ctx.lineTo(330, 88);
+      ctx.lineTo(256, 192);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Crisp label text in Cafe24 Ssurround
+      ctx.fillStyle = '#fff8e6';
+      ctx.strokeStyle = '#4d3826';
+      ctx.lineWidth = 8;
+      ctx.font = '38px "Cafe24 Ssurround", "NanumSquareRound", "Malgun Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeText('▼ 구르기!', 256, 56);
+      ctx.fillText('▼ 구르기!', 256, 56);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    })();
+    const archSideMat = getMat(0x8c5e38);
+    const archFaceMat = new THREE.MeshToonMaterial({ map: archSignTex, gradientMap: toonGradientMap });
+    const archSignMats = [archSideMat, archSideMat, archSideMat, archSideMat, archFaceMat, archFaceMat];
+
+    const blockGeo = new THREE.BoxGeometry(1.92, 2.75, 1.35);
+    const blockRibbonV = new THREE.BoxGeometry(0.36, 2.79, 1.39);
+    const blockRibbonH = new THREE.BoxGeometry(1.96, 0.36, 1.39);
+    const blockMatA = getMat(0x45a87e); // rich mint green
+    const blockMatB = getMat(0xd96652); // autumn coral red
+    const blockRibMat = getMat(0xf7cf54); // honey yellow ribbon
+
+    // Plump beveled 3D 5-pointed star snack (ExtrudeGeometry, rich honey-gold, low emissive + outline)
+    const snackGeo = (() => {
+      const shape = new THREE.Shape();
+      const spikes = 5;
+      const outerR = 0.36;
+      const innerR = 0.175;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i / (spikes * 2)) * Math.PI * 2 + Math.PI / 2;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      }
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.11,
+        bevelEnabled: true,
+        bevelThickness: 0.065,
+        bevelSize: 0.055,
+        bevelSegments: 3
+      });
+      geo.center();
+      return geo;
+    })();
+    const snackColors = [0xf5b427, 0xf29f24, 0xf7c948, 0xe87b5e];
+    const snackMats = snackColors.map(c => getMat(c, { emissive: c, emissiveIntensity: 0.14 }));
+
+    const particleSphereGeo = new THREE.SphereGeometry(0.16, 7, 6);
+    const particleBoxGeo = new THREE.BoxGeometry(0.14, 0.14, 0.04);
+
+    function createObstacle(kind, laneIdx, z) {
+      const g = new THREE.Group();
+      const x = LANES[laneIdx];
+      g.position.set(x, 0, z);
+      let minY = 0, maxY = 1, halfW = 0.85, halfD = 0.35;
+
+      const ol = 0.016; // soft crisp warm-brown outline shell for obstacle readability
+      if (kind === 'low') {
+        // Jump-over wooden camping hurdle/fence
+        addMesh(g, hurdlePostGeo, hurdlePostMat, -0.88, 0.48, 0, 0, 0, 0, 1, 1, 1, true, ol);
+        addMesh(g, hurdlePostGeo, hurdlePostMat, 0.88, 0.48, 0, 0, 0, 0, 1, 1, 1, true, ol);
+        addMesh(g, hurdleBarGeo, hurdleBarMat, 0, 0.72, 0, 0, 0, 0, 1, 1, 1, true, ol);
+        [-0.55, 0, 0.55].forEach(sx => addMesh(g, hurdleStripeGeo, hurdleStripeMat, sx, 0.72, 0, 0, 0, 0, 1, 1, 1, true, 0));
+        addMesh(g, new THREE.BoxGeometry(1.85, 0.14, 0.14), hurdlePostMat, 0, 0.32, 0, 0, 0, 0, 1, 1, 1, true, ol * 0.75);
+        minY = 0; maxY = 0.88; halfW = 0.86; halfD = 0.28;
+      } else if (kind === 'high') {
+        // Roll-under high arch signpost with crisp striped ▼ CanvasTexture
+        addMesh(g, archPostGeo, archPostMat, -1.04, 1.275, 0, 0, 0, 0, 1, 1, 1, true, ol);
+        addMesh(g, archPostGeo, archPostMat, 1.04, 1.275, 0, 0, 0, 0, 1, 1, 1, true, ol);
+        addMesh(g, archSignGeo, archSignMats, 0, 1.96, 0, 0, 0, 0, 1, 1, 1, true, ol);
+        addMesh(g, new THREE.BoxGeometry(2.38, 0.14, 0.36), getMat(0x9e6d42), 0, 2.56, 0, 0, 0, 0, 1, 1, 1, true, ol * 0.75);
+        addMesh(g, new THREE.BoxGeometry(2.38, 0.14, 0.36), getMat(0xf7cf54), 0, 1.36, 0, 0, 0, 0, 1, 1, 1, true, ol * 0.75);
+        minY = 1.08; maxY = 2.62; halfW = 0.86; halfD = 0.34;
+      } else {
+        // Dodge left/right big gift block
+        const bm = Math.random() < 0.5 ? blockMatA : blockMatB;
+        addMesh(g, blockGeo, bm, 0, 1.375, 0, 0, 0, 0, 1, 1, 1, true, ol);
+        addMesh(g, blockRibbonV, blockRibMat, 0, 1.375, 0, 0, 0, 0, 1, 1, 1, false, 0);
+        addMesh(g, blockRibbonH, blockRibMat, 0, 1.45, 0, 0, 0, 0, 1, 1, 1, false, 0);
+        // Cute bow on top
+        [-1, 1].forEach(s => {
+          addMesh(g, new THREE.SphereGeometry(0.28, 10, 8), getMat(0xf7cf54), s * 0.24, 2.86, 0, 0, 0, s * -0.4, 1.15, 0.72, 0.8, true, ol * 0.75);
+        });
+        minY = 0; maxY = 2.95; halfW = 0.86; halfD = 0.62;
+      }
+
+      worldGroup.add(g);
+      obstacles.push({
+        mesh: g, kind, laneIdx,
+        minY, maxY, halfW, halfD,
+        smashed: false, vx: 0, vy: 0, vz: 0, vrx: 0, vry: 0
+      });
+    }
+
+    function createSnack(x, y, z) {
+      const m = snackMats[Math.floor(Math.random() * snackMats.length)];
+      const mesh = new THREE.Mesh(snackGeo, m);
+      mesh.position.set(x, y, z);
+      mesh.scale.setScalar(1.0);
+      mesh.castShadow = false;
+      const shell = new THREE.Mesh(snackGeo, getOutlineMat(0.020, 0x4b3329));
+      mesh.add(shell);
+      worldGroup.add(mesh);
+      snacks.push({
+        mesh,
+        baseY: y,
+        phase: Math.random() * Math.PI * 2,
+        collected: false
+      });
+    }
+
+    function createPowerup(kind, x, y, z) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+
+      let color = 0xff6b9d;
+      if (kind === 'magnet') {
+        color = 0xff6b9d;
+        // Cute U-shaped horseshoe magnet
+        addMesh(g, new THREE.TorusGeometry(0.32, 0.11, 10, 18, Math.PI), getMat(0xff5c8a, { emissive: 0xff2e63, emissiveIntensity: 0.35 }), 0, 0.08, 0, 0, 0, Math.PI);
+        addMesh(g, new THREE.CylinderGeometry(0.11, 0.11, 0.18, 10), getMat(0xe8f1ff, { emissive: 0x74c7ff, emissiveIntensity: 0.35 }), -0.32, 0.17, 0);
+        addMesh(g, new THREE.CylinderGeometry(0.11, 0.11, 0.18, 10), getMat(0xe8f1ff, { emissive: 0x74c7ff, emissiveIntensity: 0.35 }), 0.32, 0.17, 0);
+      } else if (kind === 'boost') {
+        color = 0xffbe3b;
+        // Rocket / lightning star
+        addMesh(g, new THREE.ConeGeometry(0.30, 0.88, 6), getMat(0xff9f43, { emissive: 0xff9f43, emissiveIntensity: 0.45 }), 0, 0.05, 0, 0.3, 0, -0.3);
+        addMesh(g, new THREE.OctahedronGeometry(0.28, 0), getMat(0xffe066, { emissive: 0xffe066, emissiveIntensity: 0.6 }), 0, -0.05, 0);
+      } else {
+        color = 0xffd93d;
+        // 2x golden double diamond
+        addMesh(g, new THREE.OctahedronGeometry(0.34, 0), getMat(0xffd43b, { emissive: 0xf59f00, emissiveIntensity: 0.45 }), -0.18, 0, 0);
+        addMesh(g, new THREE.OctahedronGeometry(0.34, 0), getMat(0xfff3bf, { emissive: 0xffd43b, emissiveIntensity: 0.45 }), 0.18, 0.06, 0);
+      }
+
+      // Outer glowing halo
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.56, 0.04, 8, 22),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.72 })
+      );
+      g.add(halo);
+
+      worldGroup.add(g);
+      powerups.push({
+        mesh: g, halo, kind,
+        baseY: y,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnParticle(x, y, z, color, opts = {}) {
+      if (particles.length > 180) return;
+      const geo = opts.confetti ? particleBoxGeo : particleSphereGeo;
+      const mat = getMat(color, {
+        emissive: opts.glow ? color : 0,
+        emissiveIntensity: opts.glow ? 0.6 : 0,
+        opacity: opts.opacity ?? 0.92
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      const s = opts.scale ?? 1;
+      mesh.scale.setScalar(s);
+      worldGroup.add(mesh);
+      particles.push({
+        mesh,
+        vx: opts.vx ?? (Math.random() - 0.5) * 1.6,
+        vy: opts.vy ?? (1.0 + Math.random() * 1.8),
+        vz: opts.vz ?? (Math.random() * 1.8),
+        gravity: opts.gravity ?? 5.5,
+        life: 0,
+        maxLife: opts.life ?? 0.55,
+        baseScale: s,
+        spin: opts.confetti ? (Math.random() - 0.5) * 14 : 0
+      });
+    }
+
+    function spawnBurst(x, y, z, colors, count = 12, speed = 5.5, confetti = false) {
+      for (let i = 0; i < count; i++) {
+        const c = colors[Math.floor(Math.random() * colors.length)];
+        const a = Math.random() * Math.PI * 2;
+        const sp = speed * (0.4 + Math.random() * 0.75);
+        spawnParticle(x, y, z, c, {
+          vx: Math.cos(a) * sp,
+          vy: (confetti ? 4.5 : 2.2) + Math.random() * speed,
+          vz: Math.sin(a) * sp,
+          gravity: confetti ? 8.5 : 10,
+          life: confetti ? 1.45 + Math.random() * 0.6 : 0.42 + Math.random() * 0.25,
+          scale: confetti ? 1.35 : 0.75 + Math.random() * 0.6,
+          confetti,
+          glow: !confetti
+        });
+      }
+    }
+
+    function spawnRow(z) {
+      // Guarantee NEVER all 3 lanes blocked simultaneously (at most 2 obstacles per row)
+      const difficulty = Math.min(1, state.distance / 450);
+      const numObs = Math.random() < (0.44 + difficulty * 0.26) ? 2 : 1;
+      const laneOrder = [0, 1, 2];
+      // Fisher-Yates shuffle
+      for (let i = laneOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [laneOrder[i], laneOrder[j]] = [laneOrder[j], laneOrder[i]];
+      }
+      const blocked = laneOrder.slice(0, numObs);
+      const open = laneOrder.slice(numObs);
+
+      blocked.forEach(l => {
+        const r = Math.random();
+        const kind = r < 0.36 ? 'low' : (r < 0.68 ? 'high' : 'block');
+        createObstacle(kind, l, z);
+
+        // Reward jumping over low hurdle with parabolic snack arc
+        if (kind === 'low' && Math.random() < 0.58) {
+          for (let k = -2; k <= 2; k++) {
+            const arcY = 0.9 + (1 - (k * k) / 4.5) * 1.85;
+            createSnack(LANES[l], arcY, z + k * 1.65);
+          }
+        }
+        // Reward rolling under high arch with low snack line
+        if (kind === 'high' && Math.random() < 0.52) {
+          for (let k = -1; k <= 1; k++) {
+            createSnack(LANES[l], 0.52, z + k * 1.6);
+          }
+        }
+      });
+
+      // Place snack trail in an open lane
+      const snackLane = open[0];
+      if (Math.random() < 0.82) {
+        const count = 3 + Math.floor(Math.random() * 3);
+        for (let k = 0; k < count; k++) {
+          createSnack(LANES[snackLane], 0.85, z - (k - 1) * 1.85);
+        }
+      }
+
+      // Occasionally spawn a power-up item
+      state.rowsSinceItem++;
+      if (state.rowsSinceItem >= 4 && Math.random() < 0.28) {
+        state.rowsSinceItem = 0;
+        const kinds = ['magnet', 'boost', 'double'];
+        const chosen = kinds[Math.floor(Math.random() * kinds.length)];
+        const itemLane = open[open.length - 1];
+        createPowerup(chosen, LANES[itemLane], 1.15, z - 6.5);
+      }
+    }
+
+    function clearDynamicObjects() {
+      obstacles.forEach(o => worldGroup.remove(o.mesh));
+      obstacles.length = 0;
+      snacks.forEach(s => worldGroup.remove(s.mesh));
+      snacks.length = 0;
+      powerups.forEach(p => worldGroup.remove(p.mesh));
+      powerups.length = 0;
+      particles.forEach(p => worldGroup.remove(p.mesh));
+      particles.length = 0;
+    }
+
+    /* =========================================================================
+       10. GAME STATE
+       ========================================================================= */
+    const records = loadRecords();
+    const state = {
+      mode: 'title', // 'title' | 'playing' | 'paused' | 'gameover'
+      selectedChar: 'hasun',
+      records,
+      padVisible: loadPadPref(),
+
+      // Player physics
+      lane: 1,
+      x: 0,
+      y: 0,
+      vy: 0,
+      grounded: true,
+      rolling: false,
+      rollTimer: 0,
+      jumpBuffer: 0,
+      rollBuffer: 0,
+      tiltZ: 0,
+      scaleX: 1,
+      scaleY: 1,
+      scaleZ: 1,
+      runPhase: 0,
+      dustTimer: 0,
+      starTimer: 0,
+
+      // Run metrics
+      speed: BASE_SPEED,
+      distance: 0,
+      score: 0,
+      snacks: 0,
+      combo: 0,
+      maxCombo: 0,
+      comboTimer: 0,
+      prevOverallBest: 0,
+      prevCharBest: 0,
+      passedOverallRecord: false,
+      passedCharRecord: false,
+      isNewRecord: false,
+      lastTimeIcon: '🌅',
+
+      // Power-ups (remaining seconds)
+      pu: {
+        magnet: 0,
+        boost: 0,
+        double: 0
+      },
+      puMax: {
+        magnet: 9.0,
+        boost: 5.5,
+        double: 10.0
+      },
+
+      // Spawner & camera
+      spawnDistLeft: 26,
+      rowsSinceItem: 0,
+      shakeTimer: 0,
+      shakeAmt: 0,
+      elapsed: 0
+    };
+
+    /* =========================================================================
+       11. DOM REFERENCES & UI HELPERS
+       ========================================================================= */
+    const ui = {
+      titleScreen: document.getElementById('title-screen'),
+      pauseScreen: document.getElementById('pause-screen'),
+      gameoverScreen: document.getElementById('gameover-screen'),
+      hud: document.getElementById('hud'),
+      touchPad: document.getElementById('touch-pad'),
+      speedLines: document.getElementById('speed-lines'),
+      toast: document.getElementById('toast-banner'),
+
+      btnStart: document.getElementById('btn-start'),
+      btnPause: document.getElementById('btn-pause'),
+      btnMute: document.getElementById('btn-mute'),
+      btnPadToggle: document.getElementById('btn-pad-toggle'),
+      btnResume: document.getElementById('btn-resume'),
+      btnPauseRestart: document.getElementById('btn-pause-restart'),
+      btnPauseSelect: document.getElementById('btn-pause-select'),
+      btnRetry: document.getElementById('btn-retry'),
+      btnSelectChar: document.getElementById('btn-select-char'),
+
+      cardHasun: document.getElementById('card-hasun'),
+      cardHaum: document.getElementById('card-haum'),
+      titleBestOverall: document.getElementById('title-best-overall'),
+      titleBestHasun: document.getElementById('title-best-hasun'),
+      titleBestHaum: document.getElementById('title-best-haum'),
+      cardBestHasun: document.getElementById('card-best-hasun'),
+      cardBestHaum: document.getElementById('card-best-haum'),
+
+      hudDist: document.getElementById('hud-dist'),
+      hudScore: document.getElementById('hud-score'),
+      hudSnacks: document.getElementById('hud-snacks'),
+      hudGoalPill: document.getElementById('hud-goal-pill'),
+      hudTimeIcon: document.getElementById('hud-time-icon'),
+      hudGoalText: document.getElementById('hud-goal-text'),
+      powerupBars: document.getElementById('powerup-bars'),
+      comboBadge: document.getElementById('combo-badge'),
+
+      goTitle: document.getElementById('go-title'),
+      goCallout: document.getElementById('go-callout'),
+      goDist: document.getElementById('go-dist'),
+      goScore: document.getElementById('go-score'),
+      goSnacks: document.getElementById('go-snacks'),
+      goCombo: document.getElementById('go-combo'),
+      goBestOverall: document.getElementById('go-best-overall'),
+      goBestHasun: document.getElementById('go-best-hasun'),
+      goBestHaum: document.getElementById('go-best-haum')
+    };
+
+    let toastTimeout = null;
+    function showToast(msg, dur = 2000) {
+      ui.toast.textContent = msg;
+      ui.toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => ui.toast.classList.remove('show'), dur);
+    }
+
+    function refreshRecordDisplays() {
+      ui.titleBestOverall.textContent = `${state.records.overall}m`;
+      ui.titleBestHasun.textContent = `${state.records.hasun}m`;
+      ui.titleBestHaum.textContent = `${state.records.haum}m`;
+      ui.cardBestHasun.textContent = `${state.records.hasun}m`;
+      ui.cardBestHaum.textContent = `${state.records.haum}m`;
+    }
+
+    function applyPadVisibility() {
+      ui.touchPad.classList.toggle('visible', state.padVisible && state.mode === 'playing');
+      ui.btnPadToggle.classList.toggle('off', !state.padVisible);
+    }
+
+    function selectCharacter(charKey) {
+      if (charKey !== 'hasun' && charKey !== 'haum') return;
+      state.selectedChar = charKey;
+      playerModels.hasun.root.visible = (charKey === 'hasun');
+      playerModels.haum.root.visible = (charKey === 'haum');
+      ui.cardHasun.classList.toggle('selected', charKey === 'hasun');
+      ui.cardHasun.setAttribute('aria-checked', String(charKey === 'hasun'));
+      ui.cardHaum.classList.toggle('selected', charKey === 'haum');
+      ui.cardHaum.setAttribute('aria-checked', String(charKey === 'haum'));
+      // Cute happy pop on switch
+      playerModels[charKey].setExpression('happy');
+      playerModels[charKey].rollPivot.position.set(0, 0, 0);
+      playerModels[charKey].rollPivot.rotation.set(0, 0, 0);
+      state.scaleX = 0.85;
+      state.scaleY = 1.22;
+      state.scaleZ = 0.85;
+    }
+
+    function enterTitleMode() {
+      state.mode = 'title';
+      sound.pauseBgm();
+      clearDynamicObjects();
+      recordFlag.visible = false;
+      flagLabelEl.classList.remove('show');
+      cheerIslands.forEach(ci => {
+        ci.bubbleTimer = 0;
+        ci.bubbleEl.classList.remove('show');
+      });
+
+      previewPedestal.visible = true;
+      shadowDisc.visible = false;
+      playerContainer.position.set(0, 0.24, 0);
+      playerContainer.rotation.set(0, 0, 0);
+      const pm = playerModels[state.selectedChar];
+      pm.auraMat.opacity = 0;
+      pm.rollPivot.position.set(0, 0, 0);
+      pm.rollPivot.rotation.set(0, 0, 0);
+      pm.bodyPivot.position.set(0, 0, 0);
+      pm.bodyPivot.rotation.set(0, 0, 0);
+      pm.setExpression('happy');
+      placeCheerIslandsForTitle();
+      updateSky(18); // bright cheerful morning
+
+      ui.titleScreen.classList.add('active');
+      ui.pauseScreen.classList.remove('active');
+      ui.gameoverScreen.classList.remove('active');
+      ui.hud.classList.remove('active');
+      ui.btnPause.classList.add('hidden');
+      ui.speedLines.classList.remove('active');
+      applyPadVisibility();
+      refreshRecordDisplays();
+    }
+
+    function startGame() {
+      sound.unlock();
+      state.mode = 'playing';
+      clearDynamicObjects();
+
+      previewPedestal.visible = false;
+      shadowDisc.visible = true;
+      playerContainer.position.set(0, 0, 0);
+      playerContainer.rotation.set(0, Math.PI, 0); // Face -Z (away from camera)
+      const activePm = playerModels[state.selectedChar];
+      activePm.rollPivot.position.set(0, 0, 0);
+      activePm.rollPivot.rotation.set(0, 0, 0);
+      activePm.bodyPivot.position.set(0, 0, 0);
+      activePm.bodyPivot.rotation.set(0, 0, 0);
+      activePm.setExpression('run');
+
+      state.lane = 1;
+      state.x = 0;
+      state.y = 0;
+      state.vy = 0;
+      state.grounded = true;
+      state.rolling = false;
+      state.rollTimer = 0;
+      state.jumpBuffer = 0;
+      state.rollBuffer = 0;
+      state.tiltZ = 0;
+      state.scaleX = state.scaleY = state.scaleZ = 1;
+      state.runPhase = 0;
+      state.dustTimer = 0;
+      state.starTimer = 0;
+
+      state.speed = BASE_SPEED;
+      state.distance = 0;
+      state.score = 0;
+      state.snacks = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.comboTimer = 0;
+      state.prevOverallBest = state.records.overall;
+      state.prevCharBest = state.records[state.selectedChar];
+      state.passedOverallRecord = false;
+      state.passedCharRecord = false;
+      state.isNewRecord = false;
+      state.pu.magnet = 0;
+      state.pu.boost = 0;
+      state.pu.double = 0;
+      state.spawnDistLeft = 24;
+      state.rowsSinceItem = 0;
+      state.shakeTimer = 0;
+
+      // Setup 3D record flag if a previous overall best exists (>= 10m)
+      recordFlag.visible = state.prevOverallBest >= 10;
+      if (recordFlag.visible) {
+        recordFlag.position.z = -(state.prevOverallBest / DIST_SCALE);
+        flagLabelEl.innerHTML = `<span class="who">🏆 목표</span><span class="txt">최고 기록 ${state.prevOverallBest}m</span>`;
+      } else {
+        flagLabelEl.classList.remove('show');
+      }
+
+      placeCheerIslandsForRun();
+      // Pre-populate a couple rows ahead so track looks inviting immediately
+      spawnRow(-34);
+      spawnRow(-58);
+      spawnRow(-82);
+      state.spawnDistLeft = 24;
+
+      ui.titleScreen.classList.remove('active');
+      ui.pauseScreen.classList.remove('active');
+      ui.gameoverScreen.classList.remove('active');
+      ui.hud.classList.add('active');
+      ui.btnPause.classList.remove('hidden');
+      ui.speedLines.classList.remove('active');
+      ui.comboBadge.classList.remove('show');
+      ui.powerupBars.innerHTML = '';
+      applyPadVisibility();
+      updateHud();
+
+      sound.boostMode = false;
+      sound.startBgm();
+      triggerCheer('start', true);
+    }
+
+    function pauseGame() {
+      if (state.mode !== 'playing') return;
+      state.mode = 'paused';
+      sound.pauseBgm();
+      ui.pauseScreen.classList.add('active');
+      applyPadVisibility();
+    }
+
+    function resumeGame() {
+      if (state.mode !== 'paused') return;
+      state.mode = 'playing';
+      ui.pauseScreen.classList.remove('active');
+      applyPadVisibility();
+      sound.startBgm();
+    }
+
+    function triggerGameOver() {
+      state.mode = 'gameover';
+      sound.boostMode = false;
+      sound.pauseBgm();
+      sound.playCrash();
+      const crashPm = playerModels[state.selectedChar];
+      crashPm.setExpression('surprised');
+      crashPm.rollPivot.position.set(0, 0, 0);
+      crashPm.rollPivot.rotation.set(0, 0, 0);
+      crashPm.bodyPivot.position.y = 0;
+      crashPm.bodyPivot.rotation.set(-0.22, 0, 0.14);
+      state.shakeTimer = 0.35;
+      state.shakeAmt = 0.28;
+      ui.speedLines.classList.remove('active');
+      flagLabelEl.classList.remove('show');
+
+      const finalDist = Math.floor(state.distance);
+      const charKey = state.selectedChar;
+      const charName = CHARACTER_CONFIG[charKey].name;
+      const prevOverall = state.prevOverallBest;
+
+      let beatOverall = false;
+      let beatChar = false;
+      if (finalDist > state.records.overall) {
+        state.records.overall = finalDist;
+        beatOverall = true;
+      }
+      if (finalDist > state.records[charKey]) {
+        state.records[charKey] = finalDist;
+        beatChar = true;
+      }
+      if (beatOverall || beatChar) {
+        saveRecords(state.records);
+      }
+      refreshRecordDisplays();
+
+      ui.goDist.textContent = `${finalDist}m`;
+      ui.goScore.textContent = Math.floor(state.score).toLocaleString();
+      ui.goSnacks.textContent = String(state.snacks);
+      ui.goCombo.textContent = `${state.maxCombo}`;
+      ui.goBestOverall.textContent = `${state.records.overall}m`;
+      ui.goBestHasun.textContent = `${state.records.hasun}m`;
+      ui.goBestHaum.textContent = `${state.records.haum}m`;
+
+      if (beatOverall && finalDist > 0) {
+        ui.goTitle.textContent = '🎉 대단해요!';
+        ui.goCallout.textContent = prevOverall > 0
+          ? `새 전체 최고 기록 달성! (+${finalDist - prevOverall}m)`
+          : `첫 전체 최고 기록 ${finalDist}m 달성!`;
+        ui.goCallout.classList.add('celebrate');
+        spawnBurst(state.x, state.y + 1.8, 0, [0xffe066, 0xff7fa8, 0x74c7ff, 0x80ed99], 36, 7.5, true);
+      } else if (beatChar && finalDist > 0) {
+        ui.goTitle.textContent = `✨ ${charName} 신기록!`;
+        ui.goCallout.textContent = `${charName} 최고 기록 경신! (전체까지 ${Math.max(1, prevOverall - finalDist)}m)`;
+        ui.goCallout.classList.add('celebrate');
+      } else {
+        ui.goTitle.textContent = '앗, 쿵 했어요!';
+        const remain = Math.max(1, prevOverall - finalDist);
+        ui.goCallout.textContent = prevOverall > 0
+          ? `신기록까지 ${remain} m 남았어요!`
+          : `다시 달려 기록을 세워 보세요!`;
+        ui.goCallout.classList.remove('celebrate');
+      }
+
+      ui.hud.classList.remove('active');
+      ui.btnPause.classList.add('hidden');
+      applyPadVisibility();
+      ui.gameoverScreen.classList.add('active');
+    }
+
+    function updateHud() {
+      const distInt = Math.floor(state.distance);
+      ui.hudDist.textContent = String(distInt);
+      ui.hudScore.textContent = Math.floor(state.score).toLocaleString();
+      ui.hudSnacks.textContent = String(state.snacks);
+      ui.hudTimeIcon.textContent = state.lastTimeIcon;
+
+      if (state.prevOverallBest > 0) {
+        if (distInt >= state.prevOverallBest) {
+          ui.hudGoalPill.classList.add('new-rec');
+          ui.hudGoalText.innerHTML = '🏆 <strong>신기록 행진 중!</strong>';
+        } else {
+          ui.hudGoalPill.classList.remove('new-rec');
+          ui.hudGoalText.innerHTML = `신기록까지 <strong>${state.prevOverallBest - distInt}m</strong>`;
+        }
+      } else {
+        ui.hudGoalPill.classList.remove('new-rec');
+        ui.hudGoalText.textContent = '첫 최고 기록에 도전!';
+      }
+
+      // Power-up gauges
+      const activeList = [
+        { key: 'magnet', icon: '🧲', cls: 'magnet' },
+        { key: 'boost', icon: '🚀', cls: 'boost' },
+        { key: 'double', icon: '2️⃣', cls: 'double' }
+      ].filter(p => state.pu[p.key] > 0);
+
+      let html = '';
+      for (const p of activeList) {
+        const pct = Math.max(0, Math.min(100, (state.pu[p.key] / state.puMax[p.key]) * 100));
+        html += `<div class="pu-chip"><span>${p.icon}</span><div class="pu-track"><div class="pu-fill ${p.cls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+      }
+      ui.powerupBars.innerHTML = html;
+    }
+
+    /* =========================================================================
+       12. PLAYER ACTIONS & INPUT (KEYBOARD + POINTER SWIPE + BUTTONS)
+       ========================================================================= */
+    function moveLane(dir) {
+      if (state.mode !== 'playing') return;
+      const next = Math.max(0, Math.min(2, state.lane + dir));
+      if (next !== state.lane) {
+        state.lane = next;
+        // Immediate subtle tilt kick inward (compensated for playerContainer Y=PI)
+        state.tiltZ = dir * 0.28;
+        sound.playLane();
+      }
+    }
+
+    function requestJump() {
+      if (state.mode !== 'playing') return;
+      state.jumpBuffer = 0.14;
+    }
+
+    function executeJump() {
+      const gp = CHARACTER_CONFIG[state.selectedChar].gameplay;
+      state.vy = gp.jumpForce;
+      state.grounded = false;
+      state.rolling = false;
+      state.rollTimer = 0;
+      state.jumpBuffer = 0;
+      // Vertical stretch on takeoff
+      state.scaleX = 0.80;
+      state.scaleY = 1.28;
+      state.scaleZ = 0.80;
+      sound.playJump();
+      const dustCount = gp.extraDust ? 9 : 5;
+      for (let i = 0; i < dustCount; i++) {
+        spawnParticle(state.x + (Math.random() - 0.5) * 0.6, 0.12, 0.15, 0xffffff, {
+          vx: (Math.random() - 0.5) * 2.8,
+          vy: 0.7 + Math.random() * 1.4,
+          vz: 1.5 + Math.random() * 2.2,
+          scale: gp.extraDust ? 1.25 : 0.9,
+          life: 0.42
+        });
+      }
+    }
+
+    function requestRoll() {
+      if (state.mode !== 'playing') return;
+      state.rollBuffer = 0.16;
+      // Fast-fall if currently airborne
+      if (!state.grounded && state.vy > -18) {
+        state.vy = -24;
+      }
+    }
+
+    const ROLL_DURATION = 0.58;
+    function executeRoll() {
+      state.rolling = true;
+      state.rollTimer = ROLL_DURATION;
+      state.rollBuffer = 0;
+      state.scaleX = 0.92;
+      state.scaleY = 0.86;
+      state.scaleZ = 0.92;
+      sound.playRoll();
+      for (let i = 0; i < 6; i++) {
+        spawnParticle(state.x + (Math.random() - 0.5) * 0.5, 0.14, 0.25, 0xffffff, {
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: 0.8 + Math.random() * 1.1,
+          vz: 2.5 + Math.random() * 2.0,
+          scale: 0.95,
+          life: 0.36
+        });
+      }
+    }
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      const code = e.code;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(code)) {
+        e.preventDefault();
+      }
+      sound.unlock();
+
+      if (code === 'KeyM') {
+        sound.setMuted(!sound.muted);
+        ui.btnMute.classList.toggle('off', sound.muted);
+        return;
+      }
+      if (code === 'KeyP' || code === 'Escape') {
+        if (state.mode === 'playing') pauseGame();
+        else if (state.mode === 'paused') resumeGame();
+        return;
+      }
+
+      if (state.mode === 'playing') {
+        if (code === 'ArrowLeft' || code === 'KeyA') moveLane(-1);
+        else if (code === 'ArrowRight' || code === 'KeyD') moveLane(1);
+        else if (code === 'ArrowUp' || code === 'KeyW' || code === 'Space') requestJump();
+        else if (code === 'ArrowDown' || code === 'KeyS') requestRoll();
+      } else if (state.mode === 'title') {
+        if (code === 'ArrowLeft' || code === 'KeyA') { selectCharacter('hasun'); sound.playClick(); }
+        else if (code === 'ArrowRight' || code === 'KeyD') { selectCharacter('haum'); sound.playClick(); }
+        else if (code === 'Enter' || code === 'Space') { sound.playClick(); startGame(); }
+      } else if (state.mode === 'gameover') {
+        if (code === 'Enter' || code === 'Space') { sound.playClick(); startGame(); }
+      }
+    }, { passive: false });
+
+    // Pointer Events swipe (works seamlessly for Mouse drag & Touch on iPad/Mobile)
+    const SWIPE_THRESHOLD = 28;
+    let ptrActive = false;
+    let ptrId = null;
+    let ptrStartX = 0;
+    let ptrStartY = 0;
+    let ptrConsumed = false;
+
+    const gameWrap = document.getElementById('game-wrap');
+    gameWrap.addEventListener('pointerdown', (e) => {
+      sound.unlock();
+      if (e.target.closest('button')) return;
+      if (state.mode !== 'playing') return;
+      ptrActive = true;
+      ptrId = e.pointerId;
+      ptrStartX = e.clientX;
+      ptrStartY = e.clientY;
+      ptrConsumed = false;
+    });
+
+    gameWrap.addEventListener('pointermove', (e) => {
+      if (!ptrActive || e.pointerId !== ptrId || ptrConsumed || state.mode !== 'playing') return;
+      const dx = e.clientX - ptrStartX;
+      const dy = e.clientY - ptrStartY;
+      if (Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return;
+      ptrConsumed = true;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        moveLane(dx > 0 ? 1 : -1);
+      } else {
+        if (dy < 0) requestJump();
+        else requestRoll();
+      }
+    });
+
+    function endPointer(e) {
+      if (e.pointerId === ptrId) {
+        ptrActive = false;
+        ptrId = null;
+        ptrConsumed = false;
+      }
+    }
+    gameWrap.addEventListener('pointerup', endPointer);
+    gameWrap.addEventListener('pointercancel', endPointer);
+
+    // Prevent iOS Safari pinch/gesture zoom
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+
+    // On-screen pad buttons (trigger immediately on pointerdown for snappy response)
+    function bindPadBtn(id, fn) {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        sound.unlock();
+        el.classList.add('pressed');
+        fn();
+      });
+      const clear = () => el.classList.remove('pressed');
+      el.addEventListener('pointerup', clear);
+      el.addEventListener('pointerleave', clear);
+      el.addEventListener('pointercancel', clear);
+    }
+    bindPadBtn('pad-left', () => moveLane(-1));
+    bindPadBtn('pad-right', () => moveLane(1));
+    bindPadBtn('pad-up', () => requestJump());
+    bindPadBtn('pad-down', () => requestRoll());
+
+    // UI button bindings
+    ui.cardHasun.addEventListener('click', () => { sound.unlock(); sound.playClick(); selectCharacter('hasun'); });
+    ui.cardHaum.addEventListener('click', () => { sound.unlock(); sound.playClick(); selectCharacter('haum'); });
+    ui.btnStart.addEventListener('click', () => { sound.unlock(); sound.playClick(); startGame(); });
+    ui.btnPause.addEventListener('click', () => { sound.unlock(); sound.playClick(); pauseGame(); });
+    ui.btnResume.addEventListener('click', () => { sound.unlock(); sound.playClick(); resumeGame(); });
+    ui.btnPauseRestart.addEventListener('click', () => { sound.unlock(); sound.playClick(); startGame(); });
+    ui.btnPauseSelect.addEventListener('click', () => { sound.unlock(); sound.playClick(); enterTitleMode(); });
+    ui.btnRetry.addEventListener('click', () => { sound.unlock(); sound.playClick(); startGame(); });
+    ui.btnSelectChar.addEventListener('click', () => { sound.unlock(); sound.playClick(); enterTitleMode(); });
+
+    ui.btnMute.addEventListener('click', () => {
+      sound.unlock();
+      sound.setMuted(!sound.muted);
+      ui.btnMute.classList.toggle('off', sound.muted);
+    });
+
+    ui.btnPadToggle.addEventListener('click', () => {
+      sound.unlock();
+      sound.playClick();
+      state.padVisible = !state.padVisible;
+      savePadPref(state.padVisible);
+      applyPadVisibility();
+    });
+
+    // Resize handling
+    function onResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', onResize);
+
+    /* =========================================================================
+       13. 3D -> 2D PROJECTION FOR SPEECH BUBBLES & FLAG LABEL
+       ========================================================================= */
+    const projVec = new THREE.Vector3();
+    function projectToScreen(x, y, z) {
+      projVec.set(x, y, z).project(camera);
+      const visible = projVec.z > -1 && projVec.z < 1;
+      return {
+        x: (projVec.x * 0.5 + 0.5) * window.innerWidth,
+        y: (-projVec.y * 0.5 + 0.5) * window.innerHeight,
+        visible
+      };
+    }
+
+    /* =========================================================================
+       14. ANIMATION & MAIN LOOP
+       ========================================================================= */
+    function animateCheerNpc(ci, dt) {
+      const t = state.elapsed * (ci.exciteTimer > 0 ? 11.5 : 6.2) + ci.phase;
+      const npc = ci.npc;
+      const excited = ci.exciteTimer > 0;
+      npc.setExpression(excited ? 'excited' : 'happy');
+      const hop = Math.abs(Math.sin(t * 0.5)) * (excited ? 0.52 : 0.16);
+      npc.bodyPivot.position.y = hop;
+      npc.bodyPivot.rotation.z = Math.sin(t * 0.5) * (excited ? 0.08 : 0.04);
+
+      // Wave arms enthusiastically!
+      npc.leftArm.rotation.z = -2.25 - Math.sin(t) * (excited ? 0.52 : 0.28);
+      npc.rightArm.rotation.z = 2.25 + Math.sin(t + 0.5) * (excited ? 0.52 : 0.28);
+      npc.leftArm.rotation.x = Math.sin(t * 0.7) * 0.18;
+      npc.rightArm.rotation.x = -Math.sin(t * 0.7) * 0.18;
+
+      npc.leftLeg.rotation.x = excited ? Math.sin(t) * 0.35 : 0;
+      npc.rightLeg.rotation.x = excited ? -Math.sin(t) * 0.35 : 0;
+      npc.headG.rotation.z = Math.sin(t * 0.5) * 0.09;
+      npc.hairBackPivot.rotation.x = hop * 0.35;
+
+      if (ci.exciteTimer > 0) ci.exciteTimer -= dt;
+      if (ci.bubbleTimer > 0 && state.mode === 'playing') {
+        ci.bubbleTimer -= dt;
+        const headWorldY = ci.island.position.y + (npc.baseHeadY + 0.65 + hop) * npc.cfg.scale;
+        const p = projectToScreen(ci.island.position.x, headWorldY, ci.island.position.z);
+        const onScreen = p.visible && ci.island.position.z < 1.5 && ci.island.position.z > -58
+          && p.x > 40 && p.x < window.innerWidth - 40 && p.y > 50 && p.y < window.innerHeight - 60;
+        if (onScreen) {
+          ci.bubbleEl.style.left = `${p.x}px`;
+          ci.bubbleEl.style.top = `${p.y}px`;
+          ci.bubbleEl.classList.add('show');
+        } else {
+          ci.bubbleEl.classList.remove('show');
+        }
+      } else {
+        ci.bubbleEl.classList.remove('show');
+      }
+    }
+
+    function updateParticles(dt, worldDz) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) {
+          worldGroup.remove(p.mesh);
+          particles.splice(i, 1);
+          continue;
+        }
+        p.vy -= p.gravity * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt + worldDz * 0.45;
+        if (p.spin) {
+          p.mesh.rotation.x += p.spin * dt;
+          p.mesh.rotation.y += p.spin * 0.7 * dt;
+        }
+        const ratio = 1 - p.life / p.maxLife;
+        p.mesh.scale.setScalar(Math.max(0.01, p.baseScale * ratio));
+      }
+    }
+
+    let lastTime = performance.now();
+    let hudSyncTimer = 0;
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      const dt = Math.min(0.05, Math.max(0.001, rawDt));
+      state.elapsed += dt;
+
+      const aspect = window.innerWidth / window.innerHeight;
+      const isPortrait = aspect < 0.85;
+      const pm = playerModels[state.selectedChar];
+
+      if (state.mode === 'title') {
+        // Slowly rotate, wave & happily bounce the selected character
+        playerContainer.rotation.y = Math.sin(state.elapsed * 0.9) * 0.55 + Math.sin(state.elapsed * 0.25) * 0.25;
+        const bounce = Math.abs(Math.sin(state.elapsed * 4.2)) * 0.16;
+        pm.bodyPivot.position.y = bounce;
+        pm.bodyPivot.rotation.set(0, 0, Math.sin(state.elapsed * 2.1) * 0.05);
+        pm.leftArm.rotation.z = -0.32 - Math.sin(state.elapsed * 4.2) * 0.1;
+        pm.leftArm.rotation.x = 0.08;
+        // Cute waving right hand
+        pm.rightArm.rotation.z = 2.45 + Math.sin(state.elapsed * 8.5) * 0.42;
+        pm.rightArm.rotation.x = 0.22;
+        pm.leftLeg.rotation.x = Math.sin(state.elapsed * 4.2) * 0.14;
+        pm.rightLeg.rotation.x = -Math.sin(state.elapsed * 4.2) * 0.14;
+        pm.headG.rotation.x = 0;
+        pm.headG.rotation.z = Math.sin(state.elapsed * 2.1) * 0.08;
+        pm.hairBackPivot.rotation.x = bounce * 0.3;
+
+        // Recover pop squash/stretch
+        state.scaleX += (1 - state.scaleX) * Math.min(1, dt * 12);
+        state.scaleY += (1 - state.scaleY) * Math.min(1, dt * 12);
+        state.scaleZ += (1 - state.scaleZ) * Math.min(1, dt * 12);
+        pm.bodyPivot.scale.set(state.scaleX, state.scaleY, state.scaleZ);
+
+        // Gentle floating balloons & clouds
+        sceneryItems.forEach(s => {
+          if (s.userData.isBalloon) {
+            s.position.y = s.userData.baseY + Math.sin(state.elapsed * 1.8 + s.userData.bobOffset) * 0.38;
+          }
+        });
+        cheerIslands.forEach(ci => animateCheerNpc(ci, dt));
+        updateParticles(dt, 0);
+
+        // Frame character cleanly above the bottom card panel
+        const targetCamZ = isPortrait ? 5.9 : 4.55;
+        const targetCamY = isPortrait ? 1.55 : 1.48;
+        camera.position.lerp(new THREE.Vector3(0, targetCamY, targetCamZ), Math.min(1, dt * 6));
+        camera.fov += ((isPortrait ? 52 : 46) - camera.fov) * Math.min(1, dt * 6);
+        camera.updateProjectionMatrix();
+        camera.lookAt(0, isPortrait ? 0.92 : 1.02, -0.3);
+      } else if (state.mode === 'playing') {
+        const gp = pm.cfg.gameplay;
+
+        // Power-up countdowns
+        ['magnet', 'boost', 'double'].forEach(k => {
+          if (state.pu[k] > 0) state.pu[k] = Math.max(0, state.pu[k] - dt);
+        });
+        const isBoosting = state.pu.boost > 0;
+        sound.boostMode = isBoosting;
+        ui.speedLines.classList.toggle('active', isBoosting);
+
+        // Progressive speed ramp
+        const rampSpeed = Math.min(MAX_SPEED, BASE_SPEED + state.distance * 0.028);
+        const targetSpeed = rampSpeed + (isBoosting ? BOOST_SPEED_ADD : 0);
+        state.speed += (targetSpeed - state.speed) * Math.min(1, dt * 6);
+
+        const dz = state.speed * dt;
+        state.distance += dz * DIST_SCALE;
+        const scoreMult = state.pu.double > 0 ? 2 : 1;
+        state.score += dz * DIST_SCALE * 1.5 * scoreMult;
+
+        // Sky 4-stage transition
+        state.lastTimeIcon = updateSky(state.distance);
+        starField.rotation.y += dt * 0.01;
+
+        // Combo decay
+        if (state.combo > 0) {
+          state.comboTimer -= dt;
+          if (state.comboTimer <= 0) {
+            state.combo = 0;
+            ui.comboBadge.classList.remove('show');
+          }
+        }
+
+        // Input buffers
+        if (state.jumpBuffer > 0) state.jumpBuffer -= dt;
+        if (state.rollBuffer > 0) state.rollBuffer -= dt;
+
+        // Lane movement (snappy lerp) + smooth inward lean toward travel direction
+        const targetX = LANES[state.lane];
+        const laneDiff = targetX - state.x;
+        state.x += laneDiff * Math.min(1, dt * 16);
+        // playerContainer faces -Z (Y=PI), so positive tiltZ tilts head toward world +X (right)
+        const targetTilt = Math.max(-0.34, Math.min(0.34, laneDiff * 0.20));
+        state.tiltZ += (targetTilt - state.tiltZ) * Math.min(1, dt * 14);
+
+        // Jump & gravity
+        if (state.grounded && state.jumpBuffer > 0) {
+          executeJump();
+        }
+        if (state.grounded && state.rollBuffer > 0 && !state.rolling) {
+          executeRoll();
+        }
+
+        if (!state.grounded) {
+          state.vy -= gp.gravity * dt;
+          state.y += state.vy * dt;
+          if (state.y <= 0) {
+            state.y = 0;
+            state.vy = 0;
+            state.grounded = true;
+            // Landing squash!
+            state.scaleX = 1.26;
+            state.scaleY = 0.72;
+            state.scaleZ = 1.26;
+            for (let i = 0; i < (gp.extraDust ? 7 : 4); i++) {
+              spawnParticle(state.x + (Math.random() - 0.5) * 0.5, 0.08, 0.1, 0xffffff, {
+                vx: (Math.random() - 0.5) * 2.4,
+                vy: 0.6 + Math.random() * 0.9,
+                vz: 1.4,
+                scale: 0.95,
+                life: 0.34
+              });
+            }
+            if (state.rollBuffer > 0) executeRoll();
+            else if (state.jumpBuffer > 0) executeJump();
+          }
+        }
+
+        // Roll timer
+        if (state.rolling) {
+          state.rollTimer -= dt;
+          if (state.rollTimer <= 0) {
+            state.rolling = false;
+          }
+        }
+
+        // Squash & stretch elastic recovery
+        const goalS = state.rolling ? 0.78 : 1;
+        state.scaleX += (goalS - state.scaleX) * Math.min(1, dt * 16);
+        state.scaleY += (goalS - state.scaleY) * Math.min(1, dt * 16);
+        state.scaleZ += (goalS - state.scaleZ) * Math.min(1, dt * 16);
+
+        // Articulated running animation
+        state.runPhase += dt * (state.speed * 0.82);
+        const swing = Math.sin(state.runPhase);
+        const bounce = Math.abs(Math.cos(state.runPhase));
+
+        playerContainer.position.set(state.x, state.y, 0);
+        playerContainer.rotation.set(0, Math.PI, state.tiltZ);
+        pm.bodyPivot.scale.set(state.scaleX, state.scaleY, state.scaleZ);
+
+        if (state.rolling) {
+          // Clean, joyful tucked forward somersault (데굴데굴 구르기)
+          const rollProgress = Math.max(0, Math.min(1, 1 - state.rollTimer / ROLL_DURATION));
+          pm.rollPivot.position.y = 0.48;
+          pm.rollPivot.rotation.x = rollProgress * Math.PI * 2;
+          pm.bodyPivot.position.y = -0.58;
+          pm.bodyPivot.rotation.set(0, 0, 0);
+          pm.leftArm.rotation.set(-1.15, 0, -0.35);
+          pm.rightArm.rotation.set(-1.15, 0, 0.35);
+          pm.leftLeg.rotation.x = -1.35;
+          pm.rightLeg.rotation.x = -1.35;
+          pm.headG.rotation.x = 0.38;
+          pm.hairBackPivot.rotation.x = 0.30;
+          pm.setExpression('run');
+        } else if (!state.grounded) {
+          pm.rollPivot.position.y = 0;
+          pm.rollPivot.rotation.x = 0;
+          pm.bodyPivot.position.y = 0.05;
+          pm.bodyPivot.rotation.x = Math.max(-0.20, Math.min(0.24, -state.vy * 0.014));
+          pm.leftArm.rotation.set(-0.9, 0, -0.82);
+          pm.rightArm.rotation.set(-0.9, 0, 0.82);
+          pm.leftLeg.rotation.x = 0.50;
+          pm.rightLeg.rotation.x = -0.50;
+          pm.headG.rotation.x = -0.08;
+          pm.hairBackPivot.rotation.x = 0.35;
+          pm.setExpression(state.vy > 3 ? 'surprised' : 'run');
+        } else {
+          pm.rollPivot.position.y = 0;
+          pm.rollPivot.rotation.x = 0;
+          pm.bodyPivot.position.y = bounce * 0.14;
+          pm.bodyPivot.rotation.x = 0.12 + (isBoosting ? 0.16 : 0);
+          pm.leftArm.rotation.set(swing * 0.90, 0, -0.20);
+          pm.rightArm.rotation.set(-swing * 0.90, 0, 0.20);
+          pm.leftLeg.rotation.x = -swing * 0.98;
+          pm.rightLeg.rotation.x = swing * 0.98;
+          pm.headG.rotation.x = -0.05 + bounce * 0.04;
+          pm.hairBackPivot.rotation.x = 0.18 + bounce * 0.18;
+          pm.setExpression('run');
+        }
+
+        // Power-up aura ring visual
+        if (isBoosting || state.pu.magnet > 0 || state.pu.double > 0) {
+          pm.auraMat.opacity = 0.55 + Math.sin(state.elapsed * 14) * 0.25;
+          pm.auraRing.rotation.z += dt * 7;
+          pm.auraRing.scale.setScalar(1 + Math.sin(state.elapsed * 10) * 0.12);
+          if (isBoosting) pm.auraMat.color.setHSL((state.elapsed * 2.2) % 1, 0.95, 0.65);
+          else if (state.pu.magnet > 0) pm.auraMat.color.setHex(0xff7fa8);
+          else pm.auraMat.color.setHex(0xffe066);
+        } else {
+          pm.auraMat.opacity = 0;
+        }
+
+        // Dynamic ground shadow disc (shrinks & fades with jump height)
+        shadowDisc.position.x = state.x;
+        const shScale = Math.max(0.35, 1 - state.y * 0.22);
+        shadowDisc.scale.setScalar(shScale);
+        shadowDiscMat.opacity = Math.max(0.08, 0.28 * shScale);
+
+        // Footstep cloud dust particles
+        if (state.grounded) {
+          state.dustTimer -= dt;
+          const dustInterval = gp.extraDust ? 0.075 : 0.13;
+          if (state.dustTimer <= 0) {
+            state.dustTimer = dustInterval;
+            spawnParticle(state.x + (Math.random() - 0.5) * 0.35, 0.08, 0.25, 0xffffff, {
+              vx: (Math.random() - 0.5) * 0.9,
+              vy: 0.55 + Math.random() * 0.65,
+              vz: 1.8,
+              gravity: 1.8,
+              scale: gp.extraDust ? 0.92 : 0.62,
+              life: 0.36
+            });
+          }
+        }
+
+        // Haum's sparkling star-dust trail (and booster rainbow sparks for both!)
+        if (gp.starTrail || isBoosting) {
+          state.starTimer -= dt;
+          if (state.starTimer <= 0) {
+            state.starTimer = isBoosting ? 0.025 : 0.06;
+            const trailColors = isBoosting
+              ? [0xffe066, 0xff7fa8, 0x74c7ff, 0x80ed99]
+              : [0xffe885, 0xffb3cc, 0x99e2ff];
+            const tc = trailColors[Math.floor(Math.random() * trailColors.length)];
+            spawnParticle(
+              state.x + (Math.random() - 0.5) * 0.55,
+              state.y + 0.55 + Math.random() * 0.65,
+              0.35, tc,
+              {
+                vx: (Math.random() - 0.5) * 0.8,
+                vy: 0.4 + Math.random() * 0.7,
+                vz: 2.2,
+                gravity: 0.8,
+                scale: isBoosting ? 0.85 : 0.58,
+                life: 0.45,
+                glow: true
+              }
+            );
+          }
+        }
+
+        // Scroll track segments seamlessly
+        for (const seg of trackSegments) {
+          seg.position.z += dz;
+          if (seg.position.z > 24) {
+            seg.position.z -= TRACK_SEG_COUNT * TRACK_SEG_LEN;
+          }
+        }
+
+        // Scroll scenery
+        for (const s of sceneryItems) {
+          s.position.z += dz * (s.userData.isBalloon ? 0.85 : 0.72);
+          if (s.userData.isBalloon) {
+            s.position.y = s.userData.baseY + Math.sin(state.elapsed * 2.1 + s.userData.bobOffset) * 0.45;
+          }
+          if (s.position.z > 20) {
+            s.position.z -= 175 + Math.random() * 15;
+          }
+        }
+
+        // Scroll & animate Mom & Dad cheer islands
+        for (const ci of cheerIslands) {
+          ci.island.position.z += dz * 0.88;
+          if (ci.island.position.z > 12) {
+            ci.island.position.z = -58 - Math.random() * 22;
+            ci.side = Math.random() < 0.5 ? -1 : 1;
+            ci.island.position.x = ci.side * 6.95;
+            ci.npc.root.rotation.y = ci.side < 0 ? Math.PI * 0.42 : -Math.PI * 0.42;
+          }
+          animateCheerNpc(ci, dt);
+        }
+
+        // Move & check 3D best record flag
+        if (recordFlag.visible) {
+          recordFlag.position.z = -(state.prevOverallBest - state.distance) / DIST_SCALE;
+          if (!state.passedOverallRecord && state.distance >= state.prevOverallBest) {
+            state.passedOverallRecord = true;
+            sound.playRecord();
+            showToast(`🏆 신기록 ${state.prevOverallBest}m 돌파!`, 2600);
+            spawnBurst(state.x, state.y + 2.2, -1, [0xffe066, 0xff7fa8, 0x74c7ff, 0x80ed99, 0xc7a8ff], 42, 8.2, true);
+            triggerCheer('record', true);
+          }
+          if (recordFlag.position.z < -2 && recordFlag.position.z > -75 && !state.passedOverallRecord) {
+            const fp = projectToScreen(0, 5.1, recordFlag.position.z);
+            if (fp.visible && fp.y > 40) {
+              flagLabelEl.style.left = `${fp.x}px`;
+              flagLabelEl.style.top = `${fp.y}px`;
+              flagLabelEl.classList.add('show');
+            } else {
+              flagLabelEl.classList.remove('show');
+            }
+          } else {
+            flagLabelEl.classList.remove('show');
+          }
+          if (recordFlag.position.z > 18) {
+            recordFlag.visible = false;
+          }
+        }
+
+        // Spawn new rows
+        state.spawnDistLeft -= dz;
+        if (state.spawnDistLeft <= 0) {
+          spawnRow(-108);
+          state.spawnDistLeft = Math.max(19.5, Math.min(31, state.speed * 1.12));
+        }
+
+        // Player forgiving hitbox
+        const pMinX = state.x - 0.40;
+        const pMaxX = state.x + 0.40;
+        const pMinY = state.y;
+        const pMaxY = state.y + (state.rolling ? 0.76 : 1.52);
+        const pMinZ = -0.34;
+        const pMaxZ = 0.34;
+
+        // Update obstacles & collisions
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          if (o.smashed) {
+            o.vy -= 26 * dt;
+            o.mesh.position.x += o.vx * dt;
+            o.mesh.position.y += o.vy * dt;
+            o.mesh.position.z += o.vz * dt;
+            o.mesh.rotation.x += o.vrx * dt;
+            o.mesh.rotation.y += o.vry * dt;
+            if (o.mesh.position.y < -12 || o.mesh.position.z > 24) {
+              worldGroup.remove(o.mesh);
+              obstacles.splice(i, 1);
+            }
+            continue;
+          }
+
+          o.mesh.position.z += dz;
+          const oz = o.mesh.position.z;
+          const ox = o.mesh.position.x;
+
+          if (oz > -2 && oz < 2) {
+            const hitX = pMaxX > ox - o.halfW && pMinX < ox + o.halfW;
+            const hitY = pMaxY > o.minY && pMinY < o.maxY;
+            const hitZ = pMaxZ > oz - o.halfD && pMinZ < oz + o.halfD;
+            if (hitX && hitY && hitZ) {
+              if (isBoosting) {
+                // Blast obstacle flying away!
+                o.smashed = true;
+                o.vx = (ox >= state.x ? 1 : -1) * (9 + Math.random() * 6);
+                o.vy = 11 + Math.random() * 5;
+                o.vz = -14;
+                o.vrx = (Math.random() - 0.5) * 12;
+                o.vry = (Math.random() - 0.5) * 12;
+                state.score += 50 * scoreMult;
+                state.shakeTimer = 0.14;
+                state.shakeAmt = 0.12;
+                sound.playSmash();
+                spawnBurst(ox, 1.2, oz, [0xffe066, 0xff9f43, 0xffffff], 14, 6.0);
+              } else {
+                triggerGameOver();
+                break;
+              }
+            }
+          }
+
+          if (oz > 16) {
+            worldGroup.remove(o.mesh);
+            obstacles.splice(i, 1);
+          }
+        }
+
+        // Update snacks & magnet pull
+        const magRadius = state.pu.magnet > 0 ? gp.itemMagnetRadius : gp.baseMagnetRadius;
+        for (let i = snacks.length - 1; i >= 0; i--) {
+          const s = snacks[i];
+          s.mesh.position.z += dz;
+          s.mesh.rotation.y += dt * 3.2;
+          s.mesh.position.y = s.baseY + Math.sin(state.elapsed * 4.5 + s.phase) * 0.14;
+
+          const dx = state.x - s.mesh.position.x;
+          const dy = (state.y + 0.85) - s.mesh.position.y;
+          const dzz = 0 - s.mesh.position.z;
+          const distSq = dx * dx + dy * dy + dzz * dzz;
+
+          if (distSq < magRadius * magRadius) {
+            const pull = (state.pu.magnet > 0 ? 18 : 11) * dt;
+            s.mesh.position.x += dx * Math.min(1, pull);
+            s.mesh.position.y += dy * Math.min(1, pull);
+            s.mesh.position.z += dzz * Math.min(1, pull);
+            s.baseY = s.mesh.position.y;
+          }
+
+          if (distSq < 0.95 * 0.95) {
+            state.snacks++;
+            state.combo++;
+            if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+            state.comboTimer = 2.6;
+            const comboBonus = Math.min(5, 1 + Math.floor(state.combo / 5) * 0.5);
+            state.score += Math.round(15 * comboBonus * scoreMult);
+            sound.playSnack(state.combo);
+            spawnBurst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, [0xffe066, 0xffffff, 0xff9ec4], 6, 3.4);
+
+            if (state.combo >= 2) {
+              ui.comboBadge.textContent = `COMBO x${state.combo}!`;
+              ui.comboBadge.classList.add('show', 'pop');
+              setTimeout(() => ui.comboBadge.classList.remove('pop'), 110);
+            }
+            if (state.combo > 0 && state.combo % 10 === 0) {
+              triggerCheer('combo');
+            }
+
+            worldGroup.remove(s.mesh);
+            snacks.splice(i, 1);
+            continue;
+          }
+
+          if (s.mesh.position.z > 14) {
+            worldGroup.remove(s.mesh);
+            snacks.splice(i, 1);
+          }
+        }
+
+        // Update power-ups
+        for (let i = powerups.length - 1; i >= 0; i--) {
+          const p = powerups[i];
+          p.mesh.position.z += dz;
+          p.mesh.rotation.y += dt * 2.8;
+          p.halo.rotation.x += dt * 3.6;
+          p.mesh.position.y = p.baseY + Math.sin(state.elapsed * 3.8 + p.phase) * 0.18;
+
+          const dx = state.x - p.mesh.position.x;
+          const dy = (state.y + 0.9) - p.mesh.position.y;
+          const dzz = 0 - p.mesh.position.z;
+          if (dx * dx + dy * dy + dzz * dzz < 1.35 * 1.35) {
+            state.pu[p.kind] = state.puMax[p.kind];
+            sound.playItem();
+            const label = p.kind === 'magnet' ? '🧲 자석 파워!' : (p.kind === 'boost' ? '🚀 무적 부스터!' : '⭐ 점수 2배!');
+            showToast(label, 1400);
+            triggerCheer('item');
+            spawnBurst(p.mesh.position.x, p.mesh.position.y, 0, [0xffe066, 0xff7fa8, 0x74c7ff], 18, 6.2);
+            worldGroup.remove(p.mesh);
+            powerups.splice(i, 1);
+            continue;
+          }
+
+          if (p.mesh.position.z > 14) {
+            worldGroup.remove(p.mesh);
+            powerups.splice(i, 1);
+          }
+        }
+
+        updateParticles(dt, dz);
+
+        // Smooth responsive follow camera
+        const camZ = isPortrait ? 10.6 : 8.2;
+        const camY = (isPortrait ? 5.6 : 4.55) + state.y * 0.28;
+        const camX = state.x * 0.56;
+        camera.position.x += (camX - camera.position.x) * Math.min(1, dt * 8);
+        camera.position.y += (camY - camera.position.y) * Math.min(1, dt * 8);
+        camera.position.z += (camZ - camera.position.z) * Math.min(1, dt * 6);
+
+        if (state.shakeTimer > 0) {
+          state.shakeTimer -= dt;
+          camera.position.x += (Math.random() - 0.5) * state.shakeAmt;
+          camera.position.y += (Math.random() - 0.5) * state.shakeAmt;
+        }
+
+        const baseFov = isPortrait ? 66 : 56;
+        const targetFov = baseFov + (isBoosting ? 11 : 0);
+        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 6);
+        camera.updateProjectionMatrix();
+        camera.lookAt(state.x * 0.28, 1.35 + state.y * 0.12, -8.5);
+
+        hudSyncTimer += dt;
+        if (hudSyncTimer >= 0.06) {
+          hudSyncTimer = 0;
+          updateHud();
+        }
+      } else {
+        // Paused or Game Over: gentle idle particles & shake settle
+        if (state.shakeTimer > 0) {
+          state.shakeTimer -= dt;
+          camera.position.x += (Math.random() - 0.5) * state.shakeAmt;
+          camera.position.y += (Math.random() - 0.5) * state.shakeAmt;
+        }
+        updateParticles(dt, 0);
+        cheerIslands.forEach(ci => animateCheerNpc(ci, dt));
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Boot
+    selectCharacter('hasun');
+    applyPadVisibility();
+    enterTitleMode();
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
