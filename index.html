@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="color-scheme" content="light only" />
   <meta name="supported-color-schemes" content="light only" />
   <meta name="theme-color" content="#7bc2df" />
@@ -20,6 +22,8 @@
 
     :root {
       color-scheme: light only;
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
       --ink: #4d3826;
       --ink-soft: #7a6049;
       --cream: #fff8e6;
@@ -56,14 +60,19 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
 
     html, body {
       color-scheme: light only;
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background-color: #7bc2df;
       color: var(--ink);
@@ -74,7 +83,7 @@
       overscroll-behavior: none;
     }
 
-    .title-badge, .best-bar, .char-best, .char-check, .sub-pill,
+    .title-badge, .best-bar, .best-pill, .char-best, .char-check, .sub-pill,
     .stat-label, .stat-unit, .controls-hint, .record-callout,
     .result-box .r-lbl, .best-mini, .char-trait {
       font-weight: 700;
@@ -84,7 +93,8 @@
       position: fixed;
       inset: 0;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       touch-action: none;
       background: linear-gradient(180deg, #68b4d8 0%, #c7e6d9 58%, #f4dfc2 100%);
@@ -191,6 +201,8 @@
       box-shadow: 0 2px 4px rgba(77, 56, 38, 0.2);
       transform: rotate(-3deg);
     }
+    .speech-bubble.hasun .who { background: #3b5273; }
+    .speech-bubble.haum .who { background: #d9824c; }
     .speech-bubble.mom .who { background: var(--coral); }
     .speech-bubble.dad .who { background: var(--sky-pill); }
     .speech-bubble.flag-bubble .who { background: var(--honey-dark); color: var(--ink); }
@@ -264,6 +276,8 @@
     }
     #btn-mute.off .ico-vol-on { display: none; }
     #btn-mute:not(.off) .ico-vol-off { display: none; }
+    #btn-fullscreen.is-fs .ico-fs-enter { display: none; }
+    #btn-fullscreen:not(.is-fs) .ico-fs-exit { display: none; }
     .btn-ico {
       width: 19px;
       height: 19px;
@@ -515,13 +529,13 @@
     }
     .screen.active { display: flex; }
 
-    /* Title / Character Select */
+    /* Title / Character Select (3D Carousel) */
     #title-screen {
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
       padding:
-        calc(14px + var(--safe-top))
+        calc(64px + var(--safe-top))
         calc(14px + var(--safe-right))
         calc(16px + var(--safe-bottom))
         calc(14px + var(--safe-left));
@@ -529,36 +543,39 @@
     .title-header {
       text-align: center;
       pointer-events: none;
-      margin-top: 2px;
-      max-width: calc(100vw - 116px);
+      width: 100%;
+      max-width: 580px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
     .title-sign {
       position: relative;
-      background: var(--cream);
+      background-color: var(--cream);
       border: 4px solid var(--wood);
-      border-radius: 34px;
-      padding: 10px 26px 12px;
+      border-radius: 32px;
+      padding: 9px 24px 11px;
       box-shadow: 0 7px 0 var(--wood-dark), 0 14px 26px rgba(77, 56, 38, 0.22);
       display: inline-flex;
       flex-direction: column;
       align-items: center;
+      max-width: 100%;
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
     }
     .title-leaf {
       position: absolute;
-      top: -16px;
-      right: -12px;
-      width: 38px;
-      height: 38px;
+      top: -15px;
+      right: -10px;
+      width: 36px;
+      height: 36px;
       transform: rotate(18deg);
       filter: drop-shadow(0 3px 0 rgba(56, 125, 63, 0.45));
     }
     .title-badge {
       display: inline-block;
-      background: var(--sage);
+      background-color: var(--sage);
       color: var(--cream);
       border-radius: 999px;
       padding: 2px 13px;
@@ -570,137 +587,186 @@
       margin: 0;
       font-family: var(--font-display);
       font-weight: 400;
-      font-size: clamp(24px, 5.2vw, 42px);
-      line-height: 1.12;
+      font-size: clamp(22px, 5vw, 40px);
+      line-height: 1.14;
       color: var(--ink);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
     .game-title span {
       color: var(--leaf-dark);
     }
     .best-bar {
-      display: inline-flex;
-      gap: 10px;
+      display: flex;
+      gap: 6px;
       flex-wrap: wrap;
       justify-content: center;
-      background: var(--cream-deep);
-      border: 2.5px solid var(--wood-light);
-      border-radius: 999px;
-      padding: 4px 16px;
-      font-size: clamp(12px, 2.3vw, 14px);
-      color: var(--ink-soft);
-      box-shadow: var(--shadow-sm);
+      max-width: 100%;
     }
-    .best-bar strong {
+    .best-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: var(--cream-deep);
+      border: 2px solid var(--wood-light);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: clamp(11px, 2.3vw, 13px);
+      color: var(--ink-soft);
+      box-shadow: 0 3px 0 rgba(99, 73, 49, 0.16);
+      white-space: nowrap;
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
+    }
+    .best-pill.hl {
+      background-color: #fff0b8;
+      border-color: var(--honey-dark);
+      color: var(--ink);
+    }
+    .best-pill strong {
       color: var(--ink);
       font-family: var(--font-body);
       font-weight: 800;
-      font-size: 13.5px;
+      font-size: clamp(11.5px, 2.4vw, 13.5px);
     }
 
     .title-bottom {
       width: 100%;
-      max-width: 560px;
+      max-width: 520px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       pointer-events: auto;
     }
-    .char-grid {
+    .carousel-bar {
       width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 11px;
-    }
-    .char-card {
-      position: relative;
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: var(--cream-deep);
-      border: 3.5px solid var(--wood-light);
-      border-radius: 28px;
-      padding: 11px 13px;
+      gap: 8px;
+    }
+    .carousel-arrow {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      border: 3px solid var(--wood);
+      background-color: var(--cream);
+      color: var(--ink);
+      font-size: 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      text-align: left;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 4px 0 var(--wood-dark), 0 8px 14px rgba(77, 56, 38, 0.18);
+      transition: transform 0.1s ease, background-color 0.12s ease;
+      padding: 0;
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
     }
-    .char-card:hover { transform: translateY(-2px); background: var(--cream); }
-    .char-card:active { transform: translateY(1px) scale(0.98); }
-    .char-card.selected {
-      background: var(--cream);
-      border-color: var(--sage);
+    .carousel-arrow:hover { background-color: var(--cream-deep); }
+    .carousel-arrow:active {
+      transform: translateY(3px) scale(0.94);
+      box-shadow: 0 1px 0 var(--wood-dark);
+    }
+    .carousel-card {
+      flex: 1;
+      min-width: 0;
+      background-color: var(--cream);
+      border: 3.5px solid var(--sage);
+      border-radius: 28px;
+      padding: 11px 15px 10px;
       box-shadow: 0 6px 0 var(--leaf-edge), 0 12px 22px rgba(77, 56, 38, 0.2);
-      transform: translateY(-3px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
     }
-    .char-card[data-char="haum"].selected {
+    .carousel-card[data-char="haum"] {
       border-color: var(--honey-dark);
       box-shadow: 0 6px 0 var(--honey-edge), 0 12px 22px rgba(77, 56, 38, 0.2);
     }
+    .carousel-card[data-char="mom"] {
+      border-color: var(--coral);
+      box-shadow: 0 6px 0 #a8483e, 0 12px 22px rgba(77, 56, 38, 0.2);
+    }
+    .carousel-card[data-char="dad"] {
+      border-color: var(--sky-pill);
+      box-shadow: 0 6px 0 #397499, 0 12px 22px rgba(77, 56, 38, 0.2);
+    }
+    .carousel-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
     .char-swatch {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 16px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
       border: 2.5px solid var(--wood);
       box-shadow: inset 0 -3px 0 rgba(77, 56, 38, 0.16);
+      color: #fff8e6;
     }
-    .char-swatch.hasun { background: #3b5273; }
-    .char-swatch.haum { background: #f2c86b; }
-    .char-info { min-width: 0; flex: 1; }
+    .char-swatch.hasun { background-color: #3b5273; }
+    .char-swatch.haum { background-color: #f2c86b; }
+    .char-swatch.mom { background-color: #e47468; }
+    .char-swatch.dad { background-color: #5b93b8; }
+    .char-info { min-width: 0; flex: 1; text-align: left; }
     .char-name-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .char-name {
       font-family: var(--font-body);
       font-weight: 800;
-      font-size: clamp(16.5px, 3.4vw, 20px);
+      font-size: clamp(18px, 4vw, 22px);
       color: var(--ink);
-      line-height: 1.1;
+      line-height: 1.15;
     }
     .char-best {
-      font-size: 11px;
-      background: var(--cream-warm);
-      color: var(--ink-soft);
-      padding: 2px 8px;
+      font-size: 12px;
+      background-color: var(--cream-warm);
+      color: var(--ink);
+      padding: 2px 10px;
       border-radius: 999px;
-      border: 1.5px solid rgba(140, 109, 78, 0.3);
+      border: 1.5px solid rgba(140, 109, 78, 0.35);
       white-space: nowrap;
     }
     .char-trait {
-      font-size: clamp(11px, 2.2vw, 12.5px);
+      font-size: clamp(12px, 2.6vw, 13.5px);
       color: var(--ink-soft);
       margin-top: 3px;
-      line-height: 1.28;
+      line-height: 1.32;
     }
-    .char-check {
-      position: absolute;
-      top: -10px;
-      right: 12px;
-      background: var(--leaf-dark);
-      color: var(--cream);
-      font-size: 11px;
-      padding: 2px 10px;
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .carousel-dot {
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
-      border: 2.5px solid var(--cream);
-      display: none;
-      box-shadow: 0 3px 0 rgba(56, 125, 63, 0.4);
+      border: 2px solid var(--wood);
+      background-color: var(--cream-warm);
+      cursor: pointer;
+      padding: 0;
+      transition: width 0.2s ease, background-color 0.2s ease;
     }
-    .char-card[data-char="haum"] .char-check {
-      background: var(--honey-dark);
-      color: var(--ink);
-      box-shadow: 0 3px 0 rgba(179, 128, 20, 0.4);
+    .carousel-dot.active {
+      width: 24px;
+      background-color: var(--leaf-dark);
+      border-color: var(--leaf-edge);
     }
-    .char-card.selected .char-check { display: inline-block; }
 
     /* Animal Crossing Leaf-Green Primary Button */
     .primary-btn {
@@ -851,29 +917,44 @@
     }
     .best-records-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
     .best-mini {
-      background: var(--cream-warm);
+      background-color: var(--cream-warm);
       border: 2px solid rgba(140, 109, 78, 0.35);
-      border-radius: 16px;
+      border-radius: 15px;
       padding: 6px 4px;
       font-size: 11px;
       color: var(--ink-soft);
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
     }
     .best-mini strong {
       display: block;
       font-family: var(--font-body);
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
       color: var(--ink);
       margin-top: 1px;
     }
     .best-mini.hl {
-      background: #fff0b8;
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      background-color: #fff0b8;
       border: 2px solid var(--honey-dark);
+      color: var(--ink);
+    }
+    .best-mini.hl strong {
+      display: inline;
+      font-size: 16px;
+      margin-top: 0;
     }
     .modal-actions {
       display: flex;
@@ -903,24 +984,95 @@
 
     /* Compact adjustments for very short landscape screens */
     @media (max-height: 540px) {
+      #title-screen { padding-top: calc(52px + var(--safe-top)); }
       .title-badge { display: none; }
-      .title-sign { padding: 7px 20px 8px; }
-      .game-title { font-size: 26px; }
-      .char-card { padding: 7px 10px; border-radius: 22px; }
-      .char-swatch { width: 36px; height: 36px; font-size: 18px; }
+      .title-sign { padding: 6px 18px 8px; }
+      .game-title { font-size: 24px; }
+      .carousel-card { padding: 8px 12px; border-radius: 22px; }
+      .char-swatch { width: 38px; height: 38px; }
       .primary-btn { padding: 9px 22px; font-size: 19px; }
       .controls-hint { display: none; }
       .pad-btn { width: 56px; height: 56px; }
     }
+    @media (max-width: 600px) {
+      #top-controls { gap: 6px; }
+      .icon-btn { width: 40px; height: 40px; border-radius: 14px; }
+      .icon-btn svg { width: 19px; height: 19px; }
+    }
     @media (max-width: 480px) {
+      #title-screen { padding-top: calc(64px + var(--safe-top)); }
       #hud-center {
         top: calc(70px + var(--safe-top));
         max-width: 92vw;
       }
-      .stat-strip { padding: 5px 12px; gap: 8px; }
-      .icon-btn { width: 42px; height: 42px; font-size: 18px; border-radius: 15px; }
-      .title-sign { padding: 8px 18px 10px; border-radius: 28px; }
+      .stat-strip { padding: 5px 11px; gap: 7px; }
+      .title-sign { padding: 8px 18px 10px; border-radius: 26px; }
       .title-leaf { width: 30px; height: 30px; top: -12px; right: -8px; }
+      .carousel-arrow { width: 40px; height: 40px; font-size: 16px; }
+    }
+
+    /* Samsung Internet & OS Forced Dark Mode Prevention Lock */
+    .icon-btn, .stat-strip, .sub-pill, .pu-chip, .pad-btn,
+    .primary-btn, .secondary-btn, .modal-card, .result-box,
+    .speech-bubble, .controls-hint, #toast-banner {
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root, html, body {
+        color-scheme: light only !important;
+        forced-color-adjust: none !important;
+        -webkit-forced-color-adjust: none !important;
+        --ink: #4d3826;
+        --ink-soft: #7a6049;
+        --cream: #fff8e6;
+        --cream-deep: #f8efd8;
+        --cream-warm: #f2e4c4;
+        --wood: #8c6d4e;
+        --wood-dark: #634931;
+        --wood-light: #b9936c;
+        --leaf: #6cc474;
+        --leaf-dark: #51aa5a;
+        --leaf-edge: #387d3f;
+        --sage: #72b87a;
+        --honey: #f7cf54;
+        --honey-dark: #e8b22e;
+        --honey-edge: #b38014;
+        background-color: #7bc2df !important;
+        color: #4d3826 !important;
+      }
+      .title-sign, .carousel-card, .modal-card, .stat-strip,
+      .icon-btn, .pad-btn, .pu-chip, .speech-bubble, .carousel-arrow {
+        background-color: #fff8e6 !important;
+        color: #4d3826 !important;
+      }
+      .best-pill, .sub-pill, .result-box, .controls-hint {
+        background-color: #f8efd8 !important;
+        color: #4d3826 !important;
+      }
+      .best-mini, .char-best, .record-callout {
+        background-color: #f2e4c4 !important;
+        color: #4d3826 !important;
+      }
+      .best-pill.hl, .best-mini.hl, .sub-pill.new-rec {
+        background-color: #fff0b8 !important;
+        color: #4d3826 !important;
+      }
+      .primary-btn {
+        background: linear-gradient(180deg, #6cc474 0%, #51aa5a 100%) !important;
+        color: #fff8e6 !important;
+      }
+      .secondary-btn {
+        background: linear-gradient(180deg, #f7cf54 0%, #e8b22e 100%) !important;
+        color: #4d3826 !important;
+      }
+      .secondary-btn.acorn-btn {
+        background: linear-gradient(180deg, #dfc2a2 0%, #c9a47c 100%) !important;
+        color: #4d3826 !important;
+      }
+      .pad-btn.jump-btn { background-color: #eef8e8 !important; }
+      .pad-btn.roll-btn { background-color: #fff3d6 !important; }
+      .title-badge { background-color: #72b87a !important; color: #fff8e6 !important; }
     }
   </style>
 </head>
@@ -949,6 +1101,14 @@
         <svg class="ico-vol-off" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4.5 9.5h3.5l4.8-3.8v12.6L8 14.5H4.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="currentColor" stroke="none"/>
           <path d="M16 9.5l5 5M21 9.5l-5 5"/>
+        </svg>
+      </button>
+      <button id="btn-fullscreen" class="icon-btn" type="button" title="전체화면 켜기/끄기" aria-label="전체화면 전환">
+        <svg class="ico-fs-enter" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+        </svg>
+        <svg class="ico-fs-exit" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
         </svg>
       </button>
       <button id="btn-pause" class="icon-btn hidden" type="button" title="일시정지 (P / Esc)" aria-label="일시정지">
@@ -1029,54 +1189,40 @@
           <h1 class="game-title">하선·하음 <span>구름 간식 런!</span></h1>
         </div>
         <div class="best-bar">
-          <span>🏆 전체 최고 <strong id="title-best-overall">0m</strong></span>
-          <span>·</span>
-          <span>🌸 하선 <strong id="title-best-hasun">0m</strong></span>
-          <span>·</span>
-          <span>⭐ 하음 <strong id="title-best-haum">0m</strong></span>
+          <span class="best-pill hl">🏆 전체 <strong id="title-best-overall">0m</strong></span>
+          <span class="best-pill">하선 <strong id="title-best-hasun">0m</strong></span>
+          <span class="best-pill">하음 <strong id="title-best-haum">0m</strong></span>
+          <span class="best-pill">엄마 <strong id="title-best-mom">0m</strong></span>
+          <span class="best-pill">아빠 <strong id="title-best-dad">0m</strong></span>
         </div>
       </div>
 
       <div class="title-bottom">
-        <div class="char-grid" role="radiogroup" aria-label="플레이할 캐릭터 선택">
-          <button class="char-card selected" id="card-hasun" data-char="hasun" type="button" role="radio" aria-checked="true">
-            <span class="char-check">선택됨</span>
-            <div class="char-swatch hasun" style="color:#fff6dc;">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
-                <circle cx="12" cy="6.2" r="3.2"/><circle cx="17.5" cy="10.2" r="3.2"/>
-                <circle cx="15.4" cy="16.6" r="3.2"/><circle cx="8.6" cy="16.6" r="3.2"/>
-                <circle cx="6.5" cy="10.2" r="3.2"/><circle cx="12" cy="12" r="2.7" fill="#4f6b94"/>
-              </svg>
-            </div>
-            <div class="char-info">
-              <div class="char-name-row">
-                <span class="char-name">하선이</span>
-                <span class="char-best" id="card-best-hasun">0m</span>
+        <div class="carousel-bar" aria-label="플레이할 가족 캐릭터 선택">
+          <button class="carousel-arrow" id="btn-prev-char" type="button" aria-label="이전 캐릭터">◀</button>
+          <div class="carousel-card" id="selected-char-card" data-char="hasun">
+            <div class="carousel-card-top">
+              <div class="char-swatch hasun" id="selected-char-swatch"></div>
+              <div class="char-info">
+                <div class="char-name-row">
+                  <span class="char-name" id="selected-char-name">하선이</span>
+                  <span class="char-best" id="selected-char-best">최고 0m</span>
+                </div>
+                <div class="char-trait" id="selected-char-trait">통통! 경쾌한 점프 탄력 · 구름 먼지</div>
               </div>
-              <div class="char-trait">통통! 경쾌한 점프 탄력 · 구름 먼지</div>
             </div>
-          </button>
-
-          <button class="char-card" id="card-haum" data-char="haum" type="button" role="radio" aria-checked="false">
-            <span class="char-check">선택됨</span>
-            <div class="char-swatch haum" style="color:#fff8e6;">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2.5c.8 4.4 2.1 5.7 6.5 6.5-4.4.8-5.7 2.1-6.5 6.5-.8-4.4-2.1-5.7-6.5-6.5 4.4-.8 5.7-2.1 6.5-6.5z"/>
-                <path d="M18.2 14.5c.4 1.9 1 2.5 2.9 2.9-1.9.4-2.5 1-2.9 2.9-.4-1.9-1-2.5-2.9-2.9 1.9-.4 2.5-1 2.9-2.9z"/>
-              </svg>
+            <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="캐릭터 목록">
+              <button class="carousel-dot active" data-idx="0" type="button" aria-label="하선이"></button>
+              <button class="carousel-dot" data-idx="1" type="button" aria-label="하음이"></button>
+              <button class="carousel-dot" data-idx="2" type="button" aria-label="엄마"></button>
+              <button class="carousel-dot" data-idx="3" type="button" aria-label="아빠"></button>
             </div>
-            <div class="char-info">
-              <div class="char-name-row">
-                <span class="char-name">하음이</span>
-                <span class="char-best" id="card-best-haum">0m</span>
-              </div>
-              <div class="char-trait">반짝! 별가루 트레일 · 자석 범위 +</div>
-            </div>
-          </button>
+          </div>
+          <button class="carousel-arrow" id="btn-next-char" type="button" aria-label="다음 캐릭터">▶</button>
         </div>
 
         <button class="primary-btn" id="btn-start" type="button"><svg class="btn-ico" style="width:21px;height:21px;" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 4.5C11.5 4 5.5 9 5 17c0 1.2 1 2 2 2 8-.5 13-6.5 12.5-14.5z" fill="currentColor" stroke="none"/><path d="M6.5 17.5c2.8-2.8 6.4-6 10.2-8.2" stroke="#51aa5a" stroke-width="2.2"/></svg>달리기 시작!</button>
-        <div class="controls-hint">키보드(←→↑↓ / WASD / Space) · 화면 드래그/스와이프 · 상단 패드 버튼으로 전환</div>
+        <div class="controls-hint">좌우 스와이프·화살표로 가족 선택 · 키보드/드래그/버튼 조작</div>
       </div>
     </section>
 
@@ -1119,9 +1265,11 @@
         </div>
 
         <div class="best-records-row">
-          <div class="best-mini hl">🏆 전체 최고<strong id="go-best-overall">0m</strong></div>
-          <div class="best-mini">🌼 하선이<strong id="go-best-hasun">0m</strong></div>
-          <div class="best-mini">✨ 하음이<strong id="go-best-haum">0m</strong></div>
+          <div class="best-mini hl">🏆 전체 최고 기록 <strong id="go-best-overall">0m</strong></div>
+          <div class="best-mini">하선<strong id="go-best-hasun">0m</strong></div>
+          <div class="best-mini">하음<strong id="go-best-haum">0m</strong></div>
+          <div class="best-mini">엄마<strong id="go-best-mom">0m</strong></div>
+          <div class="best-mini">아빠<strong id="go-best-dad">0m</strong></div>
         </div>
 
         <div class="modal-actions">
@@ -1192,8 +1340,11 @@
           baseMagnetRadius: 1.25,
           itemMagnetRadius: 6.2,
           extraDust: true,
-          starTrail: false
-        }
+          starTrail: false,
+          petalTrail: false,
+          boostBonus: 0
+        },
+        trait: '통통! 경쾌한 점프 탄력 · 구름 먼지'
       },
       haum: {
         name: '하음이',
@@ -1234,8 +1385,11 @@
           baseMagnetRadius: 2.35, // 자석 범위 소폭 보너스
           itemMagnetRadius: 7.9,  // 자석 아이템도 넓게!
           extraDust: false,
-          starTrail: true         // 별가루 트레일
-        }
+          starTrail: true,        // 별가루 트레일
+          petalTrail: false,
+          boostBonus: 0
+        },
+        trait: '반짝! 별가루 트레일 · 자석 범위 보너스'
       },
       mom: {
         name: '엄마',
@@ -1261,7 +1415,18 @@
           shoe: 0xf3f1ee,
           shoeAccent: 0xd9d6e0,
           sole: 0xd7cfc6
-        }
+        },
+        gameplay: {
+          jumpForce: 15.2,       // 안정적인 밸런스 점프
+          gravity: 39.8,
+          baseMagnetRadius: 1.85,
+          itemMagnetRadius: 7.0,
+          extraDust: false,
+          starTrail: false,
+          petalTrail: true,      // 포근한 꽃가루·하트 트레일
+          boostBonus: 0
+        },
+        trait: '포근! 안정적인 밸런스 · 꽃가루 트레일'
       },
       dad: {
         name: '아빠',
@@ -1291,8 +1456,27 @@
           shoe: 0x3a404d,        // 네이비/차콜 운동화
           shoeToe: 0xf4f4f2,
           sole: 0xc9c6c0
-        }
+        },
+        gameplay: {
+          jumpForce: 15.0,
+          gravity: 40.2,
+          baseMagnetRadius: 1.65,
+          itemMagnetRadius: 6.8,
+          extraDust: true,
+          starTrail: false,
+          petalTrail: false,
+          boostBonus: 1.8        // 든든한 무적 부스터 지속시간 +1.8초!
+        },
+        trait: '든든! 힘찬 발걸음 · 부스터 시간 보너스'
       }
+    };
+
+    const CHAR_ORDER = ['hasun', 'haum', 'mom', 'dad'];
+    const CHAR_SWATCH_SVG = {
+      hasun: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6.2" r="3.2"/><circle cx="17.5" cy="10.2" r="3.2"/><circle cx="15.4" cy="16.6" r="3.2"/><circle cx="8.6" cy="16.6" r="3.2"/><circle cx="6.5" cy="10.2" r="3.2"/><circle cx="12" cy="12" r="2.7" fill="#4f6b94"/></svg>',
+      haum: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.8 4.4 2.1 5.7 6.5 6.5-4.4.8-5.7 2.1-6.5 6.5-.8-4.4-2.1-5.7-6.5-6.5 4.4-.8 5.7-2.1 6.5-6.5z"/><path d="M18.2 14.5c.4 1.9 1 2.5 2.9 2.9-1.9.4-2.5 1-2.9 2.9-.4-1.9-1-2.5-2.9-2.9 1.9-.4 2.5-1 2.9-2.9z"/></svg>',
+      mom: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 20.2c-.5 0-1-.2-1.4-.5C6.2 16 3.5 13 3.5 9.3c0-2.7 2.1-4.8 4.7-4.8 1.5 0 2.9.8 3.8 2 .9-1.2 2.3-2 3.8-2 2.6 0 4.7 2.1 4.7 4.8 0 3.7-2.7 6.7-7.1 10.4-.4.3-.9.5-1.4.5z"/></svg>',
+      dad: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="7.2" cy="12.5" r="3.6"/><circle cx="16.8" cy="12.5" r="3.6"/><path d="M10.8 12.2h2.4M3.5 11.2h7.4M13.1 11.2h7.4"/></svg>'
     };
 
     /* =========================================================================
@@ -1363,7 +1547,7 @@
     const STAGE_DIST_METERS = 140; // Every ~140m shifts to next time of day
 
     function loadRecords() {
-      const fallback = { overall: 0, hasun: 0, haum: 0 };
+      const fallback = { overall: 0, hasun: 0, haum: 0, mom: 0, dad: 0 };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return fallback;
@@ -1371,7 +1555,9 @@
         return {
           overall: Math.max(0, Math.floor(Number(parsed.overall) || 0)),
           hasun: Math.max(0, Math.floor(Number(parsed.hasun) || 0)),
-          haum: Math.max(0, Math.floor(Number(parsed.haum) || 0))
+          haum: Math.max(0, Math.floor(Number(parsed.haum) || 0)),
+          mom: Math.max(0, Math.floor(Number(parsed.mom) || 0)),
+          dad: Math.max(0, Math.floor(Number(parsed.dad) || 0))
         };
       } catch (e) {
         return fallback;
@@ -1837,9 +2023,10 @@
         this._sfxNoise(0.16, 1200, 260, 0.09);
       }
       // Cute Animal Crossing "Animalese" style 2~3 note high-pitched pip/bloop
-      playCheerVoice(isMom = true) {
+      playCheerVoice(charType = 'mom') {
         if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-        const base = isMom ? 780 : 610;
+        const pitchMap = { hasun: 920, haum: 980, mom: 780, dad: 580 };
+        const base = pitchMap[charType] || 780;
         const count = 2 + Math.floor(Math.random() * 2); // 2 or 3 syllables
         const steps = [1.0, 1.12, 1.26, 1.34, 1.5];
         for (let i = 0; i < count; i++) {
@@ -2512,15 +2699,12 @@
       bodyPivot.add(headG);
 
       const R = cfg.headRadius;
-      const expressions = {};
-      if (type === 'hasun' || type === 'haum') {
-        expressions.happy = createFaceTexture(type, 'happy');
-        expressions.run = createFaceTexture(type, 'run');
-        expressions.surprised = createFaceTexture(type, 'surprised');
-      } else {
-        expressions.happy = createFaceTexture(type, 'happy');
-        expressions.excited = createFaceTexture(type, 'excited');
-      }
+      const expressions = {
+        happy: createFaceTexture(type, 'happy'),
+        run: createFaceTexture(type, 'run'),
+        surprised: createFaceTexture(type, 'surprised'),
+        excited: createFaceTexture(type, 'excited')
+      };
 
       const faceMat = new THREE.MeshToonMaterial({
         map: expressions.happy,
@@ -3220,41 +3404,60 @@
     }
 
     const cheerIslands = [
+      buildCheerIsland('hasun', -1),
+      buildCheerIsland('haum', 1),
       buildCheerIsland('mom', -1),
       buildCheerIsland('dad', 1)
     ];
 
+    function getActiveCheerIslands() {
+      return cheerIslands.filter(ci => ci.type !== state.selectedChar);
+    }
+
     function placeCheerIslandsForTitle() {
-      cheerIslands[0].island.position.set(-2.55, 0.35, -2.4);
-      cheerIslands[0].npc.root.rotation.y = 0.52;
-      cheerIslands[1].island.position.set(2.55, 0.35, -2.4);
-      cheerIslands[1].npc.root.rotation.y = -0.52;
+      // On Title screen all 4 family members stand live on the central 3D Carousel!
+      cheerIslands.forEach(ci => {
+        ci.island.visible = false;
+        ci.bubbleTimer = 0;
+        ci.bubbleEl.classList.remove('show');
+      });
     }
 
     function placeCheerIslandsForRun() {
-      cheerIslands[0].side = -1;
-      cheerIslands[0].island.position.set(-6.9, 0.3, -24);
-      cheerIslands[0].npc.root.rotation.y = Math.PI * 0.42;
-      cheerIslands[1].side = 1;
-      cheerIslands[1].island.position.set(6.9, 0.3, -48);
-      cheerIslands[1].npc.root.rotation.y = -Math.PI * 0.42;
+      let slot = 0;
+      cheerIslands.forEach(ci => {
+        const active = ci.type !== state.selectedChar;
+        ci.island.visible = active;
+        ci.bubbleTimer = 0;
+        ci.bubbleEl.classList.remove('show');
+        if (active) {
+          ci.side = slot % 2 === 0 ? -1 : 1;
+          ci.island.position.set(ci.side * 6.95, 0.3, -22 - slot * 24);
+          ci.npc.root.rotation.y = ci.side < 0 ? Math.PI * 0.42 : -Math.PI * 0.42;
+          slot++;
+        }
+      });
     }
 
-    function triggerCheer(category, forceBoth = false) {
+    function triggerCheer(category, forceAll = false) {
       const lines = CHEER_LINES[category] || CHEER_LINES.combo;
-      const targets = forceBoth ? cheerIslands : [cheerIslands[Math.floor(Math.random() * cheerIslands.length)]];
+      const activeList = getActiveCheerIslands();
+      if (!activeList.length) return;
+      const targets = forceAll
+        ? activeList.slice(0, 2)
+        : [activeList[Math.floor(Math.random() * activeList.length)]];
       targets.forEach((ci, idx) => {
         const text = lines[(Math.floor(Math.random() * lines.length) + idx) % lines.length];
         ci.bubbleEl.querySelector('.txt').textContent = text;
-        ci.bubbleTimer = forceBoth ? 2.4 : 1.75;
+        ci.bubbleTimer = forceAll ? 2.4 : 1.75;
         ci.exciteTimer = 2.0;
         // Pull island closer ahead if it's far away during gameplay so user sees them cheer!
         if (state.mode === 'playing' && (ci.island.position.z > 2 || ci.island.position.z < -42)) {
-          ci.island.position.z = -18 - idx * 8;
+          ci.island.position.z = -18 - idx * 9;
         }
       });
       if (state.mode === 'playing') {
-        sound.playCheerVoice(targets[0].type === 'mom');
+        sound.playCheerVoice(targets[0].type);
       }
     }
 
@@ -3291,20 +3494,19 @@
     document.getElementById('bubble-layer').appendChild(flagLabelEl);
 
     /* =========================================================================
-       8. PLAYER MODELS (PRE-BUILT FOR INSTANT SWITCH) & GROUND SHADOW
+       8. ALL 4 PLAYABLE FAMILY MODELS, 3D CAROUSEL STAGE & GROUND SHADOW
        ========================================================================= */
     const playerContainer = new THREE.Group();
     scene.add(playerContainer);
 
     const playerModels = {
       hasun: buildCharacter('hasun'),
-      haum: buildCharacter('haum')
+      haum: buildCharacter('haum'),
+      mom: buildCharacter('mom'),
+      dad: buildCharacter('dad')
     };
-    playerContainer.add(playerModels.hasun.root);
-    playerContainer.add(playerModels.haum.root);
-    playerModels.haum.root.visible = false;
 
-    // Soft dynamic ground shadow disc beneath player
+    // Soft dynamic ground shadow disc beneath active runner
     const shadowDiscMat = new THREE.MeshBasicMaterial({
       color: 0x2b3954, transparent: true, opacity: 0.28, depthWrite: false
     });
@@ -3313,11 +3515,69 @@
     shadowDisc.position.y = 0.02;
     scene.add(shadowDisc);
 
-    // Cozy Animal Crossing tree-stump & grass pedestal for Title preview
-    const previewPedestal = new THREE.Group();
-    addMesh(previewPedestal, new THREE.CylinderGeometry(1.18, 1.32, 0.24, 24), getMat(0x73ba67), 0, 0.12, 0, 0, 0, 0, 1, 1, 1, true, 0.02);
-    addMesh(previewPedestal, new THREE.TorusGeometry(1.18, 0.08, 10, 28), getMat(0x9e7147), 0, 0.20, 0, Math.PI / 2, 0, 0, 1, 1, 1, true, 0.014);
-    scene.add(previewPedestal);
+    // 3D Revolving Carousel Turntable Stage for all 4 family members (90 deg apart)
+    const CAROUSEL_RADIUS = 1.98;
+    const carouselGroup = new THREE.Group();
+    carouselGroup.position.set(0, 0.22, -0.85);
+    scene.add(carouselGroup);
+
+    // Round Animal Crossing wooden & grass turntable stage
+    const stageBase = new THREE.Group();
+    addMesh(stageBase, new THREE.CylinderGeometry(2.75, 2.95, 0.30, 36), getMat(0x73ba67), 0, -0.15, 0, 0, 0, 0, 1, 1, 1, true, 0.016);
+    addMesh(stageBase, new THREE.TorusGeometry(2.76, 0.11, 10, 36), getMat(0x9e7147), 0, -0.02, 0, Math.PI / 2, 0, 0, 1, 1, 1, true, 0.012);
+    // Cute inner sandy centerpiece ring
+    addMesh(stageBase, new THREE.CylinderGeometry(1.12, 1.12, 0.03, 28), getMat(0xe2c79a), 0, 0.01, 0, 0, 0, 0, 1, 1, 1, false);
+    // 4 stepping-stone pads under each family slot
+    CHAR_ORDER.forEach((_, idx) => {
+      const a = idx * (Math.PI / 2);
+      addMesh(stageBase, new THREE.CylinderGeometry(0.66, 0.72, 0.05, 18), getMat(0xf5e5c4),
+        Math.sin(a) * CAROUSEL_RADIUS, 0.015, Math.cos(a) * CAROUSEL_RADIUS, 0, 0, 0, 1, 1, 1, false);
+    });
+    carouselGroup.add(stageBase);
+
+    const carouselSlots = CHAR_ORDER.map((key, idx) => {
+      const slot = new THREE.Group();
+      const a = idx * (Math.PI / 2);
+      slot.position.set(Math.sin(a) * CAROUSEL_RADIUS, 0.04, Math.cos(a) * CAROUSEL_RADIUS);
+      slot.rotation.y = a; // Faces outward (+Z when rotated to front!)
+      carouselGroup.add(slot);
+      return slot;
+    });
+
+    function mountAllToCarousel() {
+      CHAR_ORDER.forEach((key, idx) => {
+        const pm = playerModels[key];
+        carouselSlots[idx].add(pm.root);
+        pm.root.visible = true;
+        pm.root.position.set(0, 0, 0);
+        pm.root.rotation.set(0, 0, 0);
+        pm.auraMat.opacity = 0;
+        pm.rollPivot.position.set(0, 0, 0);
+        pm.rollPivot.rotation.set(0, 0, 0);
+        pm.bodyPivot.position.set(0, 0, 0);
+        pm.bodyPivot.rotation.set(0, 0, 0);
+        pm.bodyPivot.scale.set(1, 1, 1);
+        pm.setExpression('happy');
+      });
+      carouselGroup.visible = true;
+    }
+
+    function mountActiveToPlayer(charKey) {
+      carouselGroup.visible = false;
+      CHAR_ORDER.forEach((key, idx) => {
+        const pm = playerModels[key];
+        if (key === charKey) {
+          playerContainer.add(pm.root);
+          pm.root.visible = true;
+          pm.root.position.set(0, 0, 0);
+          pm.root.rotation.set(0, 0, 0);
+          pm.root.scale.setScalar(pm.cfg.scale);
+        } else {
+          carouselSlots[idx].add(pm.root);
+          pm.root.visible = false;
+        }
+      });
+    }
 
     /* =========================================================================
        9. OBSTACLES, SNACKS, POWER-UPS & PARTICLES
@@ -3659,6 +3919,10 @@
     const state = {
       mode: 'title', // 'title' | 'playing' | 'paused' | 'gameover'
       selectedChar: 'hasun',
+      selectedIdx: 0,
+      carouselAngle: 0,
+      carouselTargetAngle: 0,
+      autoFsTried: false,
       records,
       padVisible: loadPadPref(),
 
@@ -3731,19 +3995,27 @@
       btnPause: document.getElementById('btn-pause'),
       btnMute: document.getElementById('btn-mute'),
       btnPadToggle: document.getElementById('btn-pad-toggle'),
+      btnFullscreen: document.getElementById('btn-fullscreen'),
+      btnPrevChar: document.getElementById('btn-prev-char'),
+      btnNextChar: document.getElementById('btn-next-char'),
       btnResume: document.getElementById('btn-resume'),
       btnPauseRestart: document.getElementById('btn-pause-restart'),
       btnPauseSelect: document.getElementById('btn-pause-select'),
       btnRetry: document.getElementById('btn-retry'),
       btnSelectChar: document.getElementById('btn-select-char'),
 
-      cardHasun: document.getElementById('card-hasun'),
-      cardHaum: document.getElementById('card-haum'),
+      selectedCharCard: document.getElementById('selected-char-card'),
+      selectedCharSwatch: document.getElementById('selected-char-swatch'),
+      selectedCharName: document.getElementById('selected-char-name'),
+      selectedCharBest: document.getElementById('selected-char-best'),
+      selectedCharTrait: document.getElementById('selected-char-trait'),
+      carouselDots: Array.from(document.querySelectorAll('#carousel-dots .carousel-dot')),
+
       titleBestOverall: document.getElementById('title-best-overall'),
       titleBestHasun: document.getElementById('title-best-hasun'),
       titleBestHaum: document.getElementById('title-best-haum'),
-      cardBestHasun: document.getElementById('card-best-hasun'),
-      cardBestHaum: document.getElementById('card-best-haum'),
+      titleBestMom: document.getElementById('title-best-mom'),
+      titleBestDad: document.getElementById('title-best-dad'),
 
       hudDist: document.getElementById('hud-dist'),
       hudScore: document.getElementById('hud-score'),
@@ -3762,8 +4034,45 @@
       goCombo: document.getElementById('go-combo'),
       goBestOverall: document.getElementById('go-best-overall'),
       goBestHasun: document.getElementById('go-best-hasun'),
-      goBestHaum: document.getElementById('go-best-haum')
+      goBestHaum: document.getElementById('go-best-haum'),
+      goBestMom: document.getElementById('go-best-mom'),
+      goBestDad: document.getElementById('go-best-dad')
     };
+
+    // Fullscreen helpers (graceful fallback on unsupported browsers)
+    function isFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function syncFullscreenBtn() {
+      if (ui.btnFullscreen) ui.btnFullscreen.classList.toggle('is-fs', isFullscreen());
+      onResize();
+    }
+    function requestAppFullscreen() {
+      try {
+        if (isFullscreen()) return;
+        const el = document.documentElement;
+        const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (typeof fn === 'function') {
+          const p = fn.call(el);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch (e) {}
+    }
+    function exitAppFullscreen() {
+      try {
+        const fn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (typeof fn === 'function') {
+          const p = fn.call(document);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch (e) {}
+    }
+    function toggleFullscreen() {
+      if (isFullscreen()) exitAppFullscreen();
+      else requestAppFullscreen();
+    }
+    document.addEventListener('fullscreenchange', syncFullscreenBtn);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
 
     let toastTimeout = null;
     function showToast(msg, dur = 2000) {
@@ -3773,12 +4082,28 @@
       toastTimeout = setTimeout(() => ui.toast.classList.remove('show'), dur);
     }
 
+    function updateSelectedCharCard() {
+      const key = state.selectedChar;
+      const cfg = CHARACTER_CONFIG[key];
+      ui.selectedCharCard.setAttribute('data-char', key);
+      ui.selectedCharSwatch.className = `char-swatch ${key}`;
+      ui.selectedCharSwatch.innerHTML = CHAR_SWATCH_SVG[key] || '';
+      ui.selectedCharName.textContent = cfg.name;
+      ui.selectedCharBest.textContent = `최고 ${state.records[key] || 0}m`;
+      ui.selectedCharTrait.textContent = cfg.trait;
+      ui.carouselDots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === state.selectedIdx);
+        dot.setAttribute('aria-selected', String(i === state.selectedIdx));
+      });
+    }
+
     function refreshRecordDisplays() {
       ui.titleBestOverall.textContent = `${state.records.overall}m`;
       ui.titleBestHasun.textContent = `${state.records.hasun}m`;
       ui.titleBestHaum.textContent = `${state.records.haum}m`;
-      ui.cardBestHasun.textContent = `${state.records.hasun}m`;
-      ui.cardBestHaum.textContent = `${state.records.haum}m`;
+      ui.titleBestMom.textContent = `${state.records.mom}m`;
+      ui.titleBestDad.textContent = `${state.records.dad}m`;
+      updateSelectedCharCard();
     }
 
     function applyPadVisibility() {
@@ -3786,22 +4111,36 @@
       ui.btnPadToggle.classList.toggle('off', !state.padVisible);
     }
 
-    function selectCharacter(charKey) {
-      if (charKey !== 'hasun' && charKey !== 'haum') return;
+    function selectCharacter(charKey, stepDir = 0) {
+      const idx = CHAR_ORDER.indexOf(charKey);
+      if (idx === -1) return;
+      const prevIdx = state.selectedIdx;
+      state.selectedIdx = idx;
       state.selectedChar = charKey;
-      playerModels.hasun.root.visible = (charKey === 'hasun');
-      playerModels.haum.root.visible = (charKey === 'haum');
-      ui.cardHasun.classList.toggle('selected', charKey === 'hasun');
-      ui.cardHasun.setAttribute('aria-checked', String(charKey === 'hasun'));
-      ui.cardHaum.classList.toggle('selected', charKey === 'haum');
-      ui.cardHaum.setAttribute('aria-checked', String(charKey === 'haum'));
-      // Cute happy pop on switch
+
+      // Shortest rotational delta on the 4-slot 3D turntable
+      if (stepDir !== 0) {
+        state.carouselTargetAngle -= stepDir * (Math.PI / 2);
+      } else {
+        let diff = idx - prevIdx;
+        if (diff > 2) diff -= 4;
+        if (diff < -2) diff += 4;
+        state.carouselTargetAngle -= diff * (Math.PI / 2);
+      }
+
       playerModels[charKey].setExpression('happy');
       playerModels[charKey].rollPivot.position.set(0, 0, 0);
       playerModels[charKey].rollPivot.rotation.set(0, 0, 0);
-      state.scaleX = 0.85;
-      state.scaleY = 1.22;
-      state.scaleZ = 0.85;
+      // Cute joyful pop on the newly focused character
+      state.scaleX = 0.86;
+      state.scaleY = 1.20;
+      state.scaleZ = 0.86;
+      updateSelectedCharCard();
+    }
+
+    function stepCarousel(dir) {
+      const nextIdx = (state.selectedIdx + dir + CHAR_ORDER.length) % CHAR_ORDER.length;
+      selectCharacter(CHAR_ORDER[nextIdx], dir);
     }
 
     function enterTitleMode() {
@@ -3810,23 +4149,15 @@
       clearDynamicObjects();
       recordFlag.visible = false;
       flagLabelEl.classList.remove('show');
-      cheerIslands.forEach(ci => {
-        ci.bubbleTimer = 0;
-        ci.bubbleEl.classList.remove('show');
-      });
-
-      previewPedestal.visible = true;
-      shadowDisc.visible = false;
-      playerContainer.position.set(0, 0.24, 0);
-      playerContainer.rotation.set(0, 0, 0);
-      const pm = playerModels[state.selectedChar];
-      pm.auraMat.opacity = 0;
-      pm.rollPivot.position.set(0, 0, 0);
-      pm.rollPivot.rotation.set(0, 0, 0);
-      pm.bodyPivot.position.set(0, 0, 0);
-      pm.bodyPivot.rotation.set(0, 0, 0);
-      pm.setExpression('happy');
       placeCheerIslandsForTitle();
+
+      shadowDisc.visible = false;
+      mountAllToCarousel();
+      // Align turntable immediately to selected character if coming back from gameplay
+      state.carouselTargetAngle = -state.selectedIdx * (Math.PI / 2);
+      state.carouselAngle = state.carouselTargetAngle;
+      carouselGroup.rotation.y = state.carouselAngle;
+
       updateSky(18); // bright cheerful morning
 
       ui.titleScreen.classList.add('active');
@@ -3841,10 +4172,14 @@
 
     function startGame() {
       sound.unlock();
+      if (!state.autoFsTried) {
+        state.autoFsTried = true;
+        requestAppFullscreen();
+      }
       state.mode = 'playing';
       clearDynamicObjects();
 
-      previewPedestal.visible = false;
+      mountActiveToPlayer(state.selectedChar);
       shadowDisc.visible = true;
       playerContainer.position.set(0, 0, 0);
       playerContainer.rotation.set(0, Math.PI, 0); // Face -Z (away from camera)
@@ -3885,6 +4220,7 @@
       state.pu.magnet = 0;
       state.pu.boost = 0;
       state.pu.double = 0;
+      state.puMax.boost = 5.5 + (CHARACTER_CONFIG[state.selectedChar].gameplay.boostBonus || 0);
       state.spawnDistLeft = 24;
       state.rowsSinceItem = 0;
       state.shakeTimer = 0;
@@ -3980,6 +4316,8 @@
       ui.goBestOverall.textContent = `${state.records.overall}m`;
       ui.goBestHasun.textContent = `${state.records.hasun}m`;
       ui.goBestHaum.textContent = `${state.records.haum}m`;
+      ui.goBestMom.textContent = `${state.records.mom}m`;
+      ui.goBestDad.textContent = `${state.records.dad}m`;
 
       if (beatOverall && finalDist > 0) {
         ui.goTitle.textContent = '🎉 대단해요!';
@@ -4139,15 +4477,15 @@
         else if (code === 'ArrowUp' || code === 'KeyW' || code === 'Space') requestJump();
         else if (code === 'ArrowDown' || code === 'KeyS') requestRoll();
       } else if (state.mode === 'title') {
-        if (code === 'ArrowLeft' || code === 'KeyA') { selectCharacter('hasun'); sound.playClick(); }
-        else if (code === 'ArrowRight' || code === 'KeyD') { selectCharacter('haum'); sound.playClick(); }
+        if (code === 'ArrowLeft' || code === 'KeyA') { stepCarousel(-1); sound.playClick(); }
+        else if (code === 'ArrowRight' || code === 'KeyD') { stepCarousel(1); sound.playClick(); }
         else if (code === 'Enter' || code === 'Space') { sound.playClick(); startGame(); }
       } else if (state.mode === 'gameover') {
         if (code === 'Enter' || code === 'Space') { sound.playClick(); startGame(); }
       }
     }, { passive: false });
 
-    // Pointer Events swipe (works seamlessly for Mouse drag & Touch on iPad/Mobile)
+    // Pointer Events swipe (works seamlessly for Mouse drag & Touch on iPad/Mobile in BOTH Title & Playing!)
     const SWIPE_THRESHOLD = 28;
     let ptrActive = false;
     let ptrId = null;
@@ -4159,7 +4497,7 @@
     gameWrap.addEventListener('pointerdown', (e) => {
       sound.unlock();
       if (e.target.closest('button')) return;
-      if (state.mode !== 'playing') return;
+      if (state.mode !== 'playing' && state.mode !== 'title') return;
       ptrActive = true;
       ptrId = e.pointerId;
       ptrStartX = e.clientX;
@@ -4168,9 +4506,18 @@
     });
 
     gameWrap.addEventListener('pointermove', (e) => {
-      if (!ptrActive || e.pointerId !== ptrId || ptrConsumed || state.mode !== 'playing') return;
+      if (!ptrActive || e.pointerId !== ptrId || ptrConsumed) return;
       const dx = e.clientX - ptrStartX;
       const dy = e.clientY - ptrStartY;
+      if (state.mode === 'title') {
+        if (Math.abs(dx) < 34) return;
+        ptrConsumed = true;
+        // Swipe left -> next character clockwise, swipe right -> previous character
+        stepCarousel(dx < 0 ? 1 : -1);
+        sound.playClick();
+        return;
+      }
+      if (state.mode !== 'playing') return;
       if (Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return;
       ptrConsumed = true;
       if (Math.abs(dx) > Math.abs(dy)) {
@@ -4215,8 +4562,15 @@
     bindPadBtn('pad-down', () => requestRoll());
 
     // UI button bindings
-    ui.cardHasun.addEventListener('click', () => { sound.unlock(); sound.playClick(); selectCharacter('hasun'); });
-    ui.cardHaum.addEventListener('click', () => { sound.unlock(); sound.playClick(); selectCharacter('haum'); });
+    ui.btnPrevChar.addEventListener('click', () => { sound.unlock(); sound.playClick(); stepCarousel(-1); });
+    ui.btnNextChar.addEventListener('click', () => { sound.unlock(); sound.playClick(); stepCarousel(1); });
+    ui.carouselDots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        sound.unlock();
+        sound.playClick();
+        selectCharacter(CHAR_ORDER[idx]);
+      });
+    });
     ui.btnStart.addEventListener('click', () => { sound.unlock(); sound.playClick(); startGame(); });
     ui.btnPause.addEventListener('click', () => { sound.unlock(); sound.playClick(); pauseGame(); });
     ui.btnResume.addEventListener('click', () => { sound.unlock(); sound.playClick(); resumeGame(); });
@@ -4224,6 +4578,7 @@
     ui.btnPauseSelect.addEventListener('click', () => { sound.unlock(); sound.playClick(); enterTitleMode(); });
     ui.btnRetry.addEventListener('click', () => { sound.unlock(); sound.playClick(); startGame(); });
     ui.btnSelectChar.addEventListener('click', () => { sound.unlock(); sound.playClick(); enterTitleMode(); });
+    ui.btnFullscreen.addEventListener('click', () => { sound.unlock(); sound.playClick(); toggleFullscreen(); });
 
     ui.btnMute.addEventListener('click', () => {
       sound.unlock();
@@ -4343,27 +4698,52 @@
       const pm = playerModels[state.selectedChar];
 
       if (state.mode === 'title') {
-        // Slowly rotate, wave & happily bounce the selected character
-        playerContainer.rotation.y = Math.sin(state.elapsed * 0.9) * 0.55 + Math.sin(state.elapsed * 0.25) * 0.25;
-        const bounce = Math.abs(Math.sin(state.elapsed * 4.2)) * 0.16;
-        pm.bodyPivot.position.y = bounce;
-        pm.bodyPivot.rotation.set(0, 0, Math.sin(state.elapsed * 2.1) * 0.05);
-        pm.leftArm.rotation.z = -0.32 - Math.sin(state.elapsed * 4.2) * 0.1;
-        pm.leftArm.rotation.x = 0.08;
-        // Cute waving right hand
-        pm.rightArm.rotation.z = 2.45 + Math.sin(state.elapsed * 8.5) * 0.42;
-        pm.rightArm.rotation.x = 0.22;
-        pm.leftLeg.rotation.x = Math.sin(state.elapsed * 4.2) * 0.14;
-        pm.rightLeg.rotation.x = -Math.sin(state.elapsed * 4.2) * 0.14;
-        pm.headG.rotation.x = 0;
-        pm.headG.rotation.z = Math.sin(state.elapsed * 2.1) * 0.08;
-        pm.hairBackPivot.rotation.x = bounce * 0.3;
+        // Smooth ease-out revolving 3D carousel turntable!
+        state.carouselAngle += (state.carouselTargetAngle - state.carouselAngle) * Math.min(1, dt * 7.8);
+        carouselGroup.rotation.y = state.carouselAngle;
 
-        // Recover pop squash/stretch
+        // Recover pop squash/stretch for selected character
         state.scaleX += (1 - state.scaleX) * Math.min(1, dt * 12);
         state.scaleY += (1 - state.scaleY) * Math.min(1, dt * 12);
         state.scaleZ += (1 - state.scaleZ) * Math.min(1, dt * 12);
-        pm.bodyPivot.scale.set(state.scaleX, state.scaleY, state.scaleZ);
+
+        CHAR_ORDER.forEach((key, idx) => {
+          const m = playerModels[key];
+          const isSel = key === state.selectedChar;
+          // Normalize heights gently on the carousel so front character stands out & rear are slightly smaller
+          const baseScale = Math.min(1.16, m.cfg.scale);
+          const targetSc = baseScale * (isSel ? 1.07 : 0.78);
+          const curSc = m.root.scale.x + (targetSc - m.root.scale.x) * Math.min(1, dt * 8);
+          m.root.scale.setScalar(curSc);
+
+          if (isSel) {
+            const bounce = Math.abs(Math.sin(state.elapsed * 4.4)) * 0.16;
+            m.bodyPivot.position.y = bounce;
+            m.bodyPivot.rotation.set(0, Math.sin(state.elapsed * 1.4) * 0.22, Math.sin(state.elapsed * 2.2) * 0.045);
+            m.bodyPivot.scale.set(state.scaleX, state.scaleY, state.scaleZ);
+            m.leftArm.rotation.z = -0.34 - Math.sin(state.elapsed * 4.4) * 0.10;
+            m.leftArm.rotation.x = 0.08;
+            // Cheerful waving right hand
+            m.rightArm.rotation.z = 2.45 + Math.sin(state.elapsed * 8.5) * 0.42;
+            m.rightArm.rotation.x = 0.22;
+            m.leftLeg.rotation.x = Math.sin(state.elapsed * 4.4) * 0.14;
+            m.rightLeg.rotation.x = -Math.sin(state.elapsed * 4.4) * 0.14;
+            m.headG.rotation.x = 0;
+            m.headG.rotation.z = Math.sin(state.elapsed * 2.2) * 0.08;
+            m.hairBackPivot.rotation.x = bounce * 0.3;
+          } else {
+            const ph = state.elapsed * 2.6 + idx * 1.4;
+            m.bodyPivot.position.y = Math.abs(Math.sin(ph)) * 0.05;
+            m.bodyPivot.rotation.set(0, 0, Math.sin(ph) * 0.03);
+            m.bodyPivot.scale.set(1, 1, 1);
+            m.leftArm.rotation.set(0, 0, -0.25);
+            m.rightArm.rotation.set(0, 0, 0.25);
+            m.leftLeg.rotation.x = 0;
+            m.rightLeg.rotation.x = 0;
+            m.headG.rotation.set(0, 0, Math.sin(ph) * 0.04);
+            m.hairBackPivot.rotation.x = 0.06;
+          }
+        });
 
         // Gentle floating balloons & clouds
         sceneryItems.forEach(s => {
@@ -4371,16 +4751,15 @@
             s.position.y = s.userData.baseY + Math.sin(state.elapsed * 1.8 + s.userData.bobOffset) * 0.38;
           }
         });
-        cheerIslands.forEach(ci => animateCheerNpc(ci, dt));
         updateParticles(dt, 0);
 
-        // Frame character cleanly above the bottom card panel
-        const targetCamZ = isPortrait ? 5.9 : 4.55;
-        const targetCamY = isPortrait ? 1.55 : 1.48;
+        // Frame the 3D carousel cleanly between top sign and bottom selector bar
+        const targetCamZ = isPortrait ? 7.2 : 5.6;
+        const targetCamY = isPortrait ? 2.15 : 2.05;
         camera.position.lerp(new THREE.Vector3(0, targetCamY, targetCamZ), Math.min(1, dt * 6));
         camera.fov += ((isPortrait ? 52 : 46) - camera.fov) * Math.min(1, dt * 6);
         camera.updateProjectionMatrix();
-        camera.lookAt(0, isPortrait ? 0.92 : 1.02, -0.3);
+        camera.lookAt(0, isPortrait ? 1.10 : 1.18, 0.25);
       } else if (state.mode === 'playing') {
         const gp = pm.cfg.gameplay;
 
@@ -4468,8 +4847,9 @@
           }
         }
 
-        // Squash & stretch elastic recovery
-        const goalS = state.rolling ? 0.78 : 1;
+        // Squash & stretch elastic recovery (compensate tall adult scale while rolling under arches)
+        const rollTuck = 0.78 / Math.max(1, pm.cfg.scale * 0.92);
+        const goalS = state.rolling ? rollTuck : 1;
         state.scaleX += (goalS - state.scaleX) * Math.min(1, dt * 16);
         state.scaleY += (goalS - state.scaleY) * Math.min(1, dt * 16);
         state.scaleZ += (goalS - state.scaleZ) * Math.min(1, dt * 16);
@@ -4558,14 +4938,14 @@
           }
         }
 
-        // Haum's sparkling star-dust trail (and booster rainbow sparks for both!)
-        if (gp.starTrail || isBoosting) {
+        // Haum's sparkling star-dust trail, Mom's warm floral/heart petal trail, and booster sparks!
+        if (gp.starTrail || gp.petalTrail || isBoosting) {
           state.starTimer -= dt;
           if (state.starTimer <= 0) {
             state.starTimer = isBoosting ? 0.025 : 0.06;
             const trailColors = isBoosting
               ? [0xffe066, 0xff7fa8, 0x74c7ff, 0x80ed99]
-              : [0xffe885, 0xffb3cc, 0x99e2ff];
+              : (gp.petalTrail ? [0xf6a3b5, 0xffd1dc, 0xffe49e, 0xe87d72] : [0xffe885, 0xffb3cc, 0x99e2ff]);
             const tc = trailColors[Math.floor(Math.random() * trailColors.length)];
             spawnParticle(
               state.x + (Math.random() - 0.5) * 0.55,
@@ -4578,7 +4958,8 @@
                 gravity: 0.8,
                 scale: isBoosting ? 0.85 : 0.58,
                 life: 0.45,
-                glow: true
+                glow: !gp.petalTrail || isBoosting,
+                confetti: gp.petalTrail && !isBoosting
               }
             );
           }
@@ -4603,11 +4984,12 @@
           }
         }
 
-        // Scroll & animate Mom & Dad cheer islands
+        // Scroll & animate the 3 cheering family NPCs (everyone except the active runner!)
         for (const ci of cheerIslands) {
+          if (!ci.island.visible) continue;
           ci.island.position.z += dz * 0.88;
           if (ci.island.position.z > 12) {
-            ci.island.position.z = -58 - Math.random() * 22;
+            ci.island.position.z = -62 - Math.random() * 24;
             ci.side = Math.random() < 0.5 ? -1 : 1;
             ci.island.position.x = ci.side * 6.95;
             ci.npc.root.rotation.y = ci.side < 0 ? Math.PI * 0.42 : -Math.PI * 0.42;
@@ -4772,7 +5154,9 @@
           const dy = (state.y + 0.9) - p.mesh.position.y;
           const dzz = 0 - p.mesh.position.z;
           if (dx * dx + dy * dy + dzz * dzz < 1.35 * 1.35) {
-            state.pu[p.kind] = state.puMax[p.kind];
+            const extraDur = (p.kind === 'boost' && gp.boostBonus) ? gp.boostBonus : 0;
+            state.puMax.boost = 5.5 + (gp.boostBonus || 0);
+            state.pu[p.kind] = state.puMax[p.kind] + (p.kind === 'boost' ? 0 : extraDur);
             sound.playItem();
             const label = p.kind === 'magnet' ? '🧲 자석 파워!' : (p.kind === 'boost' ? '🚀 무적 부스터!' : '⭐ 점수 2배!');
             showToast(label, 1400);
@@ -4824,7 +5208,7 @@
           camera.position.y += (Math.random() - 0.5) * state.shakeAmt;
         }
         updateParticles(dt, 0);
-        cheerIslands.forEach(ci => animateCheerNpc(ci, dt));
+        cheerIslands.forEach(ci => { if (ci.island.visible) animateCheerNpc(ci, dt); });
       }
 
       renderer.render(scene, camera);
